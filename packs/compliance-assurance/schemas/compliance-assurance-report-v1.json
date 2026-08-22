@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://transilience.ai/schemas/compliance-assurance-report-v1.json",
+  "title": "Assurance report",
+  "type": "object",
+  "required": [
+    "summary",
+    "items",
+    "gaps",
+    "provenance"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "scope": {
+      "type": "object"
+    },
+    "conclusions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "signoff": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

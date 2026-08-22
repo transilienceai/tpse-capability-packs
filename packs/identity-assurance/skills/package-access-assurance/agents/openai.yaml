@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Access Assurance"
+  short_description: "Package Access Assurance for Identity Assurance."
+  default_prompt: "Use Package Access Assurance with explicit provenance, confidence, and gaps."

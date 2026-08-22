@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Threat and Risk"
+  short_description: "Package Threat and Risk for Threat and Risk."
+  default_prompt: "Use Package Threat and Risk with explicit provenance, confidence, and gaps."

@@ -1,0 +1,546 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.source-control",
+  "version": "0.1.0",
+  "name": "Source Control",
+  "description": "Provider-neutral repository, branch, pull-request, and change-management evidence with separately gated write actions.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "github.com",
+      "gitlab.com",
+      "bitbucket.org"
+    ],
+    "secrets": [
+      "source-control-oauth"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "source-code"
+    ],
+    "externalEffects": {
+      "reach": "customer-account",
+      "changes": true,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "integrations": [
+      {
+        "id": "source-control-account",
+        "name": "Source control account",
+        "description": "Connect selected organizations and repositories through provider consent.",
+        "runtime": "declarative",
+        "auth": "oauth2",
+        "providesCapabilities": [
+          "source-control.connection"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "repository-metadata-reader",
+        "name": "Repository metadata reader",
+        "description": "Read repository identities, revisions, settings, protections, and pull-request metadata.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "source-control.repository.metadata",
+          "source-control.change-evidence.read"
+        ],
+        "permissions": {
+          "network": [
+            "github.com",
+            "gitlab.com",
+            "bitbucket.org"
+          ],
+          "secrets": [
+            "source-control-oauth"
+          ],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "repository-content-reader",
+        "name": "Repository content reader",
+        "description": "Materialize an exact selected revision in an isolated workspace.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "source-control.repository.snapshot"
+        ],
+        "permissions": {
+          "network": [
+            "github.com",
+            "gitlab.com",
+            "bitbucket.org"
+          ],
+          "secrets": [
+            "source-control-oauth"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "read-source-code",
+              "reason": "Repository contents may contain proprietary code or embedded secrets."
+            }
+          ]
+        }
+      },
+      {
+        "id": "pull-request-writer",
+        "name": "Pull request writer",
+        "description": "Open a reviewable pull request without merging or deploying it.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "source-control.pull-request.create"
+        ],
+        "permissions": {
+          "network": [
+            "github.com",
+            "gitlab.com",
+            "bitbucket.org"
+          ],
+          "secrets": [
+            "source-control-oauth"
+          ],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": true,
+            "reversible": true,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "approve-pull-request",
+              "reason": "Creating a pull request is an attributed customer-account change."
+            }
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-repository-state",
+        "name": "Collect Repository State",
+        "description": "Collect exact repository revisions, settings, protections, and change evidence without changing provider state.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-repository-state/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "source/control/repository/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "source-control.collect"
+        ]
+      },
+      {
+        "id": "normalize-change-evidence",
+        "name": "Normalize Change Evidence",
+        "description": "Normalize provider-specific repository and pull-request observations into stable source-control artifacts.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-change-evidence/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "source/control/repository/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "source/control/repository/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "source-control.normalize"
+        ]
+      },
+      {
+        "id": "source-control-policy-kb",
+        "name": "Source Control Policy Knowledge",
+        "description": "Apply versioned branch, review, change-management, and provenance expectations.",
+        "runtime": "declarative",
+        "entrypoint": "skills/source-control-policy-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "source-control.knowledge"
+        ]
+      },
+      {
+        "id": "model-change-controls",
+        "name": "Model Change Controls",
+        "description": "Model effective review, protection, approval, and release paths at an exact revision.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-change-controls/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "source/control/repository/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "source/control/change/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "source-control.model"
+        ]
+      },
+      {
+        "id": "assess-change-gaps",
+        "name": "Assess Change Gaps",
+        "description": "Identify missing change controls, coverage gaps, business risk, and the smallest defensible next action.",
+        "runtime": "declarative",
+        "entrypoint": "skills/assess-change-gaps/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "source/control/change/model/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "source/control/assurance/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "source-control.assess"
+        ]
+      },
+      {
+        "id": "package-source-control-evidence",
+        "name": "Package Source Control Evidence",
+        "description": "Package concise source-control findings with revision, source, confidence, gaps, and control-ready evidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-source-control-evidence/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "source/control/assurance/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "source/control/assurance/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "source-control.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "source-control-collector",
+        "name": "Source Control Collector",
+        "runtime": "machine",
+        "mission": "Maintain revision-scoped repository and change-management evidence.",
+        "ownsOutcomes": [
+          "source/control/assurance/v1"
+        ],
+        "skills": [
+          "collect-repository-state",
+          "normalize-change-evidence"
+        ],
+        "providesCapabilities": [
+          "source-control.collect",
+          "source-control.normalize"
+        ],
+        "produces": [
+          "source/control/assurance/v1"
+        ]
+      },
+      {
+        "id": "change-assurance-analyst",
+        "name": "Change Assurance Analyst",
+        "runtime": "machine",
+        "mission": "Explain whether software changes are protected, reviewed, attributable, and evidenced.",
+        "ownsOutcomes": [
+          "source/control/assurance/v1"
+        ],
+        "skills": [
+          "source-control-policy-kb",
+          "model-change-controls",
+          "assess-change-gaps",
+          "package-source-control-evidence"
+        ],
+        "providesCapabilities": [
+          "source-control.model",
+          "source-control.assess",
+          "source-control.package"
+        ],
+        "produces": [
+          "source/control/assurance/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "establish-change-assurance",
+        "name": "Establish change assurance",
+        "asks": [
+          "Are software changes reviewed, protected, attributable, and evidenced?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "source/control/assurance/v1"
+        ],
+        "defaultWorkflow": "source-control-workflow",
+        "recommendedAgents": [
+          "source-control-collector",
+          "change-assurance-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "source-control-workflow",
+        "name": "Source Control workflow",
+        "description": "Are software changes reviewed, protected, attributable, and evidenced?",
+        "steps": [
+          {
+            "id": "collect-repository-state",
+            "uses": "collect-repository-state",
+            "produces": [
+              {
+                "type": "source/control/repository/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-change-evidence",
+            "uses": "normalize-change-evidence",
+            "needs": [
+              "collect-repository-state"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "source/control/repository/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "source/control/repository/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "source-control-policy-kb",
+            "uses": "source-control-policy-kb",
+            "needs": [
+              "normalize-change-evidence"
+            ]
+          },
+          {
+            "id": "model-change-controls",
+            "uses": "model-change-controls",
+            "needs": [
+              "source-control-policy-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "source/control/repository/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "source/control/change/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "assess-change-gaps",
+            "uses": "assess-change-gaps",
+            "needs": [
+              "model-change-controls"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "source/control/change/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "source/control/assurance/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-source-control-evidence",
+            "uses": "package-source-control-evidence",
+            "needs": [
+              "assess-change-gaps"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "source/control/assurance/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "source/control/assurance/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "source/control/assurance/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "source-control-collector",
+            "change-assurance-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "source-control-repository-catalog",
+        "name": "Repository catalog",
+        "schema": "schemas/source-control-repository-catalog-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "source-control-change-model",
+        "name": "Change-control model",
+        "schema": "schemas/source-control-change-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "source-control-assurance",
+        "name": "Source-control assurance",
+        "schema": "schemas/source-control-assurance-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "source-control-dashboard",
+        "name": "Source Control outcome",
+        "accepts": [
+          "source/control/assurance/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Source Control outcome",
+          "summaryPath": "summary",
+          "rowsPath": "findings",
+          "columns": [
+            "severity",
+            "repository",
+            "finding",
+            "recommendation"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Outcome Delivery"
+  short_description: "Package Outcome Delivery for Delivery."
+  default_prompt: "Use Package Outcome Delivery with explicit provenance, confidence, and gaps."

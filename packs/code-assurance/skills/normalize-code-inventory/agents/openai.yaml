@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Code Inventory"
+  short_description: "Normalize Code Inventory for Code Assurance."
+  default_prompt: "Use Normalize Code Inventory with explicit provenance, confidence, and gaps."

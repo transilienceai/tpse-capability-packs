@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Cost Drivers"
+  short_description: "Model Cost Drivers for Cost Assurance."
+  default_prompt: "Use Model Cost Drivers with explicit provenance, confidence, and gaps."

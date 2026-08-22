@@ -1,0 +1,4 @@
+interface:
+  display_name: "Access Policy Knowledge"
+  short_description: "Access Policy Knowledge for Identity Assurance."
+  default_prompt: "Use Access Policy Knowledge with explicit provenance, confidence, and gaps."

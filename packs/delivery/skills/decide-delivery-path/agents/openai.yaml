@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decide Delivery Path"
+  short_description: "Decide Delivery Path for Delivery."
+  default_prompt: "Use Decide Delivery Path with explicit provenance, confidence, and gaps."

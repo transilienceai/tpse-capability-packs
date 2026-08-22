@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Business Portrait"
+  short_description: "Model Business Portrait for Business Context."
+  default_prompt: "Use Model Business Portrait with explicit provenance, confidence, and gaps."

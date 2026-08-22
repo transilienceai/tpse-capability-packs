@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Attack Paths"
+  short_description: "Model Attack Paths for Threat and Risk."
+  default_prompt: "Use Model Attack Paths with explicit provenance, confidence, and gaps."

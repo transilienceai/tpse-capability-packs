@@ -1,0 +1,4 @@
+interface:
+  display_name: "Source Control Policy Knowledge"
+  short_description: "Source Control Policy Knowledge for Source Control."
+  default_prompt: "Use Source Control Policy Knowledge with explicit provenance, confidence, and gaps."

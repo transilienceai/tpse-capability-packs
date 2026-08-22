@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Control Evidence"
+  short_description: "Model Control Evidence for Compliance Assurance."
+  default_prompt: "Use Model Control Evidence with explicit provenance, confidence, and gaps."

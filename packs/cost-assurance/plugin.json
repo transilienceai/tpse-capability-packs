@@ -1,0 +1,513 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.cost-assurance",
+  "version": "0.1.0",
+  "name": "Cost Assurance",
+  "description": "Cloud billing collection, allocation confidence, anomalies, commitments, waste, business impact, recommendations, and savings verification.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0",
+    "plugins": {
+      "transilience.cloud-assurance": "^0.1.0"
+    }
+  },
+  "permissions": {
+    "network": [
+      "aws-billing-api",
+      "azure-cost-api",
+      "gcp-billing-api"
+    ],
+    "secrets": [
+      "cloud-billing-credentials"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content"
+    ],
+    "externalEffects": {
+      "reach": "customer-account",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "tools": [
+      {
+        "id": "cloud-cost-reader",
+        "name": "Cloud cost reader",
+        "description": "Read billing usage, price, commitment, tag, and allocation data without purchasing or changing services.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cost.billing.collect"
+        ],
+        "permissions": {
+          "network": [
+            "aws-billing-api",
+            "azure-cost-api",
+            "gcp-billing-api"
+          ],
+          "secrets": [
+            "cloud-billing-credentials"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "cost-anomaly-engine",
+        "name": "Cost anomaly engine",
+        "description": "Detect changes and anomalies against attributable history and known business events.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cost.anomaly.detect"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "cost-recommendation-engine",
+        "name": "Cost recommendation engine",
+        "description": "Calculate potential savings, confidence, operational risk, reversibility, and verification criteria.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cost.recommendations.build"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-cloud-costs",
+        "name": "Collect Cloud Costs",
+        "description": "Collect billing usage, prices, commitments, credits, tags, accounts, services, and source coverage read-only.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-cloud-costs/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "cost/allocation/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cost.collect"
+        ]
+      },
+      {
+        "id": "normalize-cost-allocation",
+        "name": "Normalize Cost Allocation",
+        "description": "Normalize spend by provider, account, service, owner, application, environment, and allocation confidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-cost-allocation/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "cost/allocation/model/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cost/allocation/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cost.normalize"
+        ]
+      },
+      {
+        "id": "cost-policy-kb",
+        "name": "Cost Policy Knowledge",
+        "description": "Apply versioned commitment, anomaly, waste, allocation, and unit-economics knowledge.",
+        "runtime": "declarative",
+        "entrypoint": "skills/cost-policy-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "cost.knowledge"
+        ]
+      },
+      {
+        "id": "model-cost-drivers",
+        "name": "Model Cost Drivers",
+        "description": "Model trends, anomalies, commitments, usage drivers, business changes, and allocation uncertainty.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-cost-drivers/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "cost/allocation/model/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cost/driver/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cost.model"
+        ]
+      },
+      {
+        "id": "prioritize-cost-actions",
+        "name": "Prioritize Cost Actions",
+        "description": "Rank recommendations by savings, confidence, business risk, reversibility, effort, and required decision.",
+        "runtime": "declarative",
+        "entrypoint": "skills/prioritize-cost-actions/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "cost/driver/model/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cost/assurance/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cost.assess"
+        ]
+      },
+      {
+        "id": "package-cost-outcome",
+        "name": "Package Cost Outcome",
+        "description": "Package the why, risk, recommendation, conclusion, allocation gaps, and fresh-run savings verification.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-cost-outcome/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "cost/assurance/outcome/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cost/assurance/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cost.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "cost-collector",
+        "name": "Cost Collector",
+        "runtime": "machine",
+        "mission": "Maintain provider-scoped billing and allocation evidence without making commitments or changes.",
+        "ownsOutcomes": [
+          "cost/assurance/outcome/v1"
+        ],
+        "skills": [
+          "collect-cloud-costs",
+          "normalize-cost-allocation"
+        ],
+        "providesCapabilities": [
+          "cost.collect",
+          "cost.normalize"
+        ],
+        "produces": [
+          "cost/assurance/outcome/v1"
+        ]
+      },
+      {
+        "id": "cost-assurance-analyst",
+        "name": "Cost Assurance Analyst",
+        "runtime": "machine",
+        "mission": "Explain cost drivers and recommend safe, attributable, verifiable savings actions.",
+        "ownsOutcomes": [
+          "cost/assurance/outcome/v1"
+        ],
+        "skills": [
+          "cost-policy-kb",
+          "model-cost-drivers",
+          "prioritize-cost-actions",
+          "package-cost-outcome"
+        ],
+        "providesCapabilities": [
+          "cost.model",
+          "cost.assess",
+          "cost.package"
+        ],
+        "produces": [
+          "cost/assurance/outcome/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "optimize-cloud-costs",
+        "name": "Optimize cloud costs",
+        "asks": [
+          "What is driving spend, what is waste or anomalous, why, what should change, and how will savings be verified?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "cost/assurance/outcome/v1"
+        ],
+        "defaultWorkflow": "cost-assurance-workflow",
+        "recommendedAgents": [
+          "cost-collector",
+          "cost-assurance-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "cost-assurance-workflow",
+        "name": "Cost Assurance workflow",
+        "description": "What is driving spend, what is waste or anomalous, why, what should change, and how will savings be verified?",
+        "steps": [
+          {
+            "id": "collect-cloud-costs",
+            "uses": "collect-cloud-costs",
+            "produces": [
+              {
+                "type": "cost/allocation/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-cost-allocation",
+            "uses": "normalize-cost-allocation",
+            "needs": [
+              "collect-cloud-costs"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cost/allocation/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cost/allocation/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "cost-policy-kb",
+            "uses": "cost-policy-kb",
+            "needs": [
+              "normalize-cost-allocation"
+            ]
+          },
+          {
+            "id": "model-cost-drivers",
+            "uses": "model-cost-drivers",
+            "needs": [
+              "cost-policy-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cost/allocation/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cost/driver/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "prioritize-cost-actions",
+            "uses": "prioritize-cost-actions",
+            "needs": [
+              "model-cost-drivers"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cost/driver/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cost/assurance/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-cost-outcome",
+            "uses": "package-cost-outcome",
+            "needs": [
+              "prioritize-cost-actions"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cost/assurance/outcome/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cost/assurance/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "cost/assurance/outcome/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "cost-collector",
+            "cost-assurance-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "cost-allocation-model",
+        "name": "Cost allocation model",
+        "schema": "schemas/cost-allocation-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "cost-driver-model",
+        "name": "Cost driver model",
+        "schema": "schemas/cost-driver-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "cost-assurance-outcome",
+        "name": "Cost assurance outcome",
+        "schema": "schemas/cost-assurance-outcome-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "cost-assurance-dashboard",
+        "name": "Cost Assurance outcome",
+        "accepts": [
+          "cost/assurance/outcome/v1"
+        ],
+        "renderer": "table",
+        "options": {
+          "title": "Cost Assurance outcome",
+          "summaryPath": "summary",
+          "rowsPath": "recommendations",
+          "columns": [
+            "priority",
+            "action",
+            "why",
+            "savings",
+            "risk",
+            "decision"
+          ]
+        }
+      }
+    ]
+  }
+}

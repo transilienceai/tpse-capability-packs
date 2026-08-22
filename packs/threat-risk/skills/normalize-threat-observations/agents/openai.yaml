@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Threat Observations"
+  short_description: "Normalize Threat Observations for Threat and Risk."
+  default_prompt: "Use Normalize Threat Observations with explicit provenance, confidence, and gaps."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cloud Control Knowledge"
+  short_description: "Cloud Control Knowledge for Cloud Assurance."
+  default_prompt: "Use Cloud Control Knowledge with explicit provenance, confidence, and gaps."

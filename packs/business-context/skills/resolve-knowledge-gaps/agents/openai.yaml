@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resolve Knowledge Gaps"
+  short_description: "Resolve Knowledge Gaps for Business Context."
+  default_prompt: "Use Resolve Knowledge Gaps with explicit provenance, confidence, and gaps."

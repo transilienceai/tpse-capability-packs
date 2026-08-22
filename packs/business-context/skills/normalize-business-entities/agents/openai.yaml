@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Business Entities"
+  short_description: "Normalize Business Entities for Business Context."
+  default_prompt: "Use Normalize Business Entities with explicit provenance, confidence, and gaps."

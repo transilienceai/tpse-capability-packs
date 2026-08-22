@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Business Context"
+  short_description: "Collect Business Context for Business Context."
+  default_prompt: "Use Collect Business Context with explicit provenance, confidence, and gaps."

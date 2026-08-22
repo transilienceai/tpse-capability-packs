@@ -1,0 +1,560 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.identity-assurance",
+  "version": "0.1.0",
+  "name": "Identity Assurance",
+  "description": "Identity inventory, entitlement normalization, privilege paths, MFA/lifecycle controls, and decision-quality user access review.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "okta-api",
+      "microsoft-graph",
+      "google-admin"
+    ],
+    "secrets": [
+      "identity-read-credentials",
+      "identity-write-credentials"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content"
+    ],
+    "externalEffects": {
+      "reach": "customer-account",
+      "changes": true,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "integrations": [
+      {
+        "id": "identity-provider",
+        "name": "Identity provider",
+        "description": "Connect selected identity systems with read-only evidence scopes and separately granted action scopes.",
+        "runtime": "declarative",
+        "auth": "oauth2",
+        "providesCapabilities": [
+          "identity.connection"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "identity-directory-reader",
+        "name": "Identity directory reader",
+        "description": "Read identities, groups, roles, grants, status, MFA, and lifecycle metadata.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "identity.directory.collect"
+        ],
+        "permissions": {
+          "network": [
+            "okta-api",
+            "microsoft-graph",
+            "google-admin"
+          ],
+          "secrets": [
+            "identity-read-credentials"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "entitlement-graph-builder",
+        "name": "Entitlement graph builder",
+        "description": "Build effective direct, inherited, trust, and privilege-escalation relationships.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "identity.entitlements.model"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "access-review-evaluator",
+        "name": "Access review evaluator",
+        "description": "Evaluate stale, privileged, conflicting, orphaned, and policy-exception access.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "identity.access-review.evaluate"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "identity-access-revoker",
+        "name": "Identity access revoker",
+        "description": "Apply only named approval-bound access revocations and preserve before, after, and verification receipts.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "identity.access.revoke"
+        ],
+        "permissions": {
+          "network": [
+            "okta-api",
+            "microsoft-graph",
+            "google-admin"
+          ],
+          "secrets": [
+            "identity-write-credentials"
+          ],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": true,
+            "reversible": true,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "approve-access-revocation",
+              "reason": "Revoking identity access changes a customer identity system and may interrupt legitimate work."
+            }
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-identity-state",
+        "name": "Collect Identity State",
+        "description": "Collect identities, groups, roles, grants, sessions, MFA, lifecycle, and source coverage read-only.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-identity-state/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "identity/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "identity.collect"
+        ]
+      },
+      {
+        "id": "normalize-identity-entitlements",
+        "name": "Normalize Identity Entitlements",
+        "description": "Normalize principals, effective entitlements, trust, ownership, employment state, and review scope.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-identity-entitlements/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "identity/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "identity/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "identity.normalize"
+        ]
+      },
+      {
+        "id": "access-policy-kb",
+        "name": "Access Policy Knowledge",
+        "description": "Apply versioned least-privilege, MFA, segregation-of-duties, lifecycle, and exception knowledge.",
+        "runtime": "declarative",
+        "entrypoint": "skills/access-policy-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "identity.knowledge"
+        ]
+      },
+      {
+        "id": "model-access-paths",
+        "name": "Model Access Paths",
+        "description": "Model direct, inherited, cross-account, service, and privilege-escalation paths with evidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-access-paths/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "identity/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "identity/access/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "identity.model"
+        ]
+      },
+      {
+        "id": "perform-access-review",
+        "name": "Perform Access Review",
+        "description": "Produce review decisions with why, risk, recommendation, owner, confidence, and unresolved evidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/perform-access-review/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "identity/access/model/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "identity/access/review/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "identity.assess"
+        ]
+      },
+      {
+        "id": "package-access-assurance",
+        "name": "Package Access Assurance",
+        "description": "Package review population, exceptions, risk, conclusions, decisions needed, and exact source traceability.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-access-assurance/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "identity/access/review/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "identity/access/review/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "identity.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "identity-collector",
+        "name": "Identity Collector",
+        "runtime": "machine",
+        "mission": "Maintain a current, coverage-honest identity and entitlement inventory.",
+        "ownsOutcomes": [
+          "identity/access/review/v1"
+        ],
+        "skills": [
+          "collect-identity-state",
+          "normalize-identity-entitlements"
+        ],
+        "providesCapabilities": [
+          "identity.collect",
+          "identity.normalize"
+        ],
+        "produces": [
+          "identity/access/review/v1"
+        ]
+      },
+      {
+        "id": "access-review-analyst",
+        "name": "Access Review Analyst",
+        "runtime": "machine",
+        "mission": "Own user-access-review conclusions, risks, recommendations, decisions, and follow-up verification.",
+        "ownsOutcomes": [
+          "identity/access/review/v1"
+        ],
+        "skills": [
+          "access-policy-kb",
+          "model-access-paths",
+          "perform-access-review",
+          "package-access-assurance"
+        ],
+        "providesCapabilities": [
+          "identity.model",
+          "identity.assess",
+          "identity.package"
+        ],
+        "produces": [
+          "identity/access/review/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "review-user-access",
+        "name": "Review user access",
+        "asks": [
+          "Who has inappropriate, stale, privileged, or conflicting access, why does it matter, and what should change?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "identity/access/review/v1"
+        ],
+        "defaultWorkflow": "identity-assurance-workflow",
+        "recommendedAgents": [
+          "identity-collector",
+          "access-review-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "identity-assurance-workflow",
+        "name": "Identity Assurance workflow",
+        "description": "Who has inappropriate, stale, privileged, or conflicting access, why does it matter, and what should change?",
+        "steps": [
+          {
+            "id": "collect-identity-state",
+            "uses": "collect-identity-state",
+            "produces": [
+              {
+                "type": "identity/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-identity-entitlements",
+            "uses": "normalize-identity-entitlements",
+            "needs": [
+              "collect-identity-state"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "identity/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "identity/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "access-policy-kb",
+            "uses": "access-policy-kb",
+            "needs": [
+              "normalize-identity-entitlements"
+            ]
+          },
+          {
+            "id": "model-access-paths",
+            "uses": "model-access-paths",
+            "needs": [
+              "access-policy-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "identity/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "identity/access/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "perform-access-review",
+            "uses": "perform-access-review",
+            "needs": [
+              "model-access-paths"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "identity/access/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "identity/access/review/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-access-assurance",
+            "uses": "package-access-assurance",
+            "needs": [
+              "perform-access-review"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "identity/access/review/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "identity/access/review/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "identity/access/review/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "identity-collector",
+            "access-review-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "identity-inventory",
+        "name": "Identity inventory",
+        "schema": "schemas/identity-inventory-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "identity-access-model",
+        "name": "Identity access model",
+        "schema": "schemas/identity-access-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "identity-access-review",
+        "name": "Identity access review",
+        "schema": "schemas/identity-access-review-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "identity-assurance-dashboard",
+        "name": "Identity Assurance outcome",
+        "accepts": [
+          "identity/access/review/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Identity Assurance outcome",
+          "summaryPath": "summary",
+          "rowsPath": "reviews",
+          "columns": [
+            "principal",
+            "access",
+            "risk",
+            "recommendation",
+            "decision"
+          ]
+        }
+      }
+    ]
+  }
+}

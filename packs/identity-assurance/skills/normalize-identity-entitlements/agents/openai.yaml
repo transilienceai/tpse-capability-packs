@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Identity Entitlements"
+  short_description: "Normalize Identity Entitlements for Identity Assurance."
+  default_prompt: "Use Normalize Identity Entitlements with explicit provenance, confidence, and gaps."

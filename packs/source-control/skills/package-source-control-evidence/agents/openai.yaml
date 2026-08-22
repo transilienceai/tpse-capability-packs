@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Source Control Evidence"
+  short_description: "Package Source Control Evidence for Source Control."
+  default_prompt: "Use Package Source Control Evidence with explicit provenance, confidence, and gaps."

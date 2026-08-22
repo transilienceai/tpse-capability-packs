@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Cloud Costs"
+  short_description: "Collect Cloud Costs for Cost Assurance."
+  default_prompt: "Use Collect Cloud Costs with explicit provenance, confidence, and gaps."

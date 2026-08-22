@@ -1,0 +1,4 @@
+interface:
+  display_name: "Perform Access Review"
+  short_description: "Perform Access Review for Identity Assurance."
+  default_prompt: "Use Perform Access Review with explicit provenance, confidence, and gaps."

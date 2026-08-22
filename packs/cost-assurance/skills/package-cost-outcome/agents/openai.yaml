@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Cost Outcome"
+  short_description: "Package Cost Outcome for Cost Assurance."
+  default_prompt: "Use Package Cost Outcome with explicit provenance, confidence, and gaps."

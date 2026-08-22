@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://transilience.ai/schemas/cost-allocation-model-v1.json",
+  "title": "Cost allocation model",
+  "type": "object",
+  "required": [
+    "summary",
+    "items",
+    "gaps",
+    "provenance"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "spend": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "confidence": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

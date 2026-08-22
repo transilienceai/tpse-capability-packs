@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Data Flows"
+  short_description: "Model Data Flows for Data Security."
+  default_prompt: "Use Model Data Flows with explicit provenance, confidence, and gaps."

@@ -1,0 +1,19 @@
+# Temporary ownership until domain-specific teams are created.
+* @rkreddyp
+
+# Platform review is required for contracts, generation, permissions, and CI.
+/contracts/ @rkreddyp
+/scripts/ @rkreddyp
+/.github/ @rkreddyp
+
+# Domain skill and artifact ownership.
+/packs/business-context/ @rkreddyp
+/packs/source-control/ @rkreddyp
+/packs/code-assurance/ @rkreddyp
+/packs/data-security/ @rkreddyp
+/packs/cloud-assurance/ @rkreddyp
+/packs/identity-assurance/ @rkreddyp
+/packs/compliance-assurance/ @rkreddyp
+/packs/threat-risk/ @rkreddyp
+/packs/cost-assurance/ @rkreddyp
+/packs/delivery/ @rkreddyp

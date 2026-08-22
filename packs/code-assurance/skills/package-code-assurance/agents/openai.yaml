@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Code Assurance"
+  short_description: "Package Code Assurance for Code Assurance."
+  default_prompt: "Use Package Code Assurance with explicit provenance, confidence, and gaps."

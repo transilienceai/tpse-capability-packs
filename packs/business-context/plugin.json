@@ -1,0 +1,502 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.business-context",
+  "version": "0.1.0",
+  "name": "Business Context",
+  "description": "Evidence-linked organization, application, owner, vendor, policy, objective, and customer-confirmed business context.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "public-web"
+    ],
+    "secrets": [],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content",
+      "regulated-data"
+    ],
+    "externalEffects": {
+      "reach": "public",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "tools": [
+      {
+        "id": "business-document-reader",
+        "name": "Business document reader",
+        "description": "Read approved policies, procedures, architecture, vendor, and organization documents.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "business.documents.read"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "public-business-researcher",
+        "name": "Public business researcher",
+        "description": "Read public organization context without probing assets outside declared ownership.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "business.public-context.collect"
+        ],
+        "permissions": {
+          "network": [
+            "public-web"
+          ],
+          "secrets": [],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "public",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "business-portrait-builder",
+        "name": "Business portrait builder",
+        "description": "Deterministically join confirmed applications, owners, resources, findings, vendors, and objectives.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "business.portrait.build"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-business-context",
+        "name": "Collect Business Context",
+        "description": "Collect organisation, application, owner, vendor, policy, architecture, and objective context from approved sources.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-business-context/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "business/entity/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "business.collect"
+        ]
+      },
+      {
+        "id": "normalize-business-entities",
+        "name": "Normalize Business Entities",
+        "description": "Normalize applications, people, vendors, documents, objectives, observations, inferences, and confirmations.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-business-entities/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "business/entity/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "business/entity/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "business.normalize"
+        ]
+      },
+      {
+        "id": "business-context-kb",
+        "name": "Business Context Knowledge",
+        "description": "Apply organisation-specific criticality, ownership, consequence, and terminology while preserving customer corrections.",
+        "runtime": "declarative",
+        "entrypoint": "skills/business-context-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "business.knowledge"
+        ]
+      },
+      {
+        "id": "model-business-portrait",
+        "name": "Model Business Portrait",
+        "description": "Model applications, resources, data, exposure, owners, vendors, objectives, and evidence provenance.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-business-portrait/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "business/entity/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "business/portrait/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "business.model"
+        ]
+      },
+      {
+        "id": "resolve-knowledge-gaps",
+        "name": "Resolve Knowledge Gaps",
+        "description": "Ask only questions whose answers change a named scope, owner, obligation, priority, or decision.",
+        "runtime": "declarative",
+        "entrypoint": "skills/resolve-knowledge-gaps/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "business/portrait/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "business/knowledge/gaps/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "business.assess"
+        ]
+      },
+      {
+        "id": "package-business-context",
+        "name": "Package Business Context",
+        "description": "Package the durable business portrait, confidence, confirmed corrections, gaps, and questions.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-business-context/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "business/knowledge/gaps/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "business/knowledge/gaps/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "business.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "business-context-collector",
+        "name": "Business Context Collector",
+        "runtime": "machine",
+        "mission": "Maintain attributable organization, application, owner, vendor, and document context.",
+        "ownsOutcomes": [
+          "business/knowledge/gaps/v1"
+        ],
+        "skills": [
+          "collect-business-context",
+          "normalize-business-entities"
+        ],
+        "providesCapabilities": [
+          "business.collect",
+          "business.normalize"
+        ],
+        "produces": [
+          "business/knowledge/gaps/v1"
+        ]
+      },
+      {
+        "id": "business-context-analyst",
+        "name": "Business Context Analyst",
+        "runtime": "machine",
+        "mission": "Translate technical evidence into customer-confirmed applications, objectives, criticality, ownership, and consequential questions.",
+        "ownsOutcomes": [
+          "business/knowledge/gaps/v1"
+        ],
+        "skills": [
+          "business-context-kb",
+          "model-business-portrait",
+          "resolve-knowledge-gaps",
+          "package-business-context"
+        ],
+        "providesCapabilities": [
+          "business.model",
+          "business.assess",
+          "business.package"
+        ],
+        "produces": [
+          "business/knowledge/gaps/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "know-the-business",
+        "name": "Know the business",
+        "asks": [
+          "What does the organization run, why does it matter, who owns it, and what important context is still unknown?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "business/knowledge/gaps/v1"
+        ],
+        "defaultWorkflow": "business-context-workflow",
+        "recommendedAgents": [
+          "business-context-collector",
+          "business-context-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "business-context-workflow",
+        "name": "Business Context workflow",
+        "description": "What does the organization run, why does it matter, who owns it, and what important context is still unknown?",
+        "steps": [
+          {
+            "id": "collect-business-context",
+            "uses": "collect-business-context",
+            "produces": [
+              {
+                "type": "business/entity/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-business-entities",
+            "uses": "normalize-business-entities",
+            "needs": [
+              "collect-business-context"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "business/entity/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "business/entity/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "business-context-kb",
+            "uses": "business-context-kb",
+            "needs": [
+              "normalize-business-entities"
+            ]
+          },
+          {
+            "id": "model-business-portrait",
+            "uses": "model-business-portrait",
+            "needs": [
+              "business-context-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "business/entity/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "business/portrait/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "resolve-knowledge-gaps",
+            "uses": "resolve-knowledge-gaps",
+            "needs": [
+              "model-business-portrait"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "business/portrait/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "business/knowledge/gaps/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-business-context",
+            "uses": "package-business-context",
+            "needs": [
+              "resolve-knowledge-gaps"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "business/knowledge/gaps/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "business/knowledge/gaps/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "business/knowledge/gaps/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "business-context-collector",
+            "business-context-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "business-entity-catalog",
+        "name": "Business entity catalog",
+        "schema": "schemas/business-entity-catalog-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "business-portrait",
+        "name": "Business portrait",
+        "schema": "schemas/business-portrait-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "business-knowledge-gaps",
+        "name": "Business knowledge gaps",
+        "schema": "schemas/business-knowledge-gaps-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "business-context-dashboard",
+        "name": "Business Context outcome",
+        "accepts": [
+          "business/knowledge/gaps/v1"
+        ],
+        "renderer": "cards",
+        "options": {
+          "title": "Business Context outcome",
+          "summaryPath": "summary",
+          "rowsPath": "applications",
+          "columns": [
+            "name",
+            "purpose",
+            "criticality",
+            "owner",
+            "confidence"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Business Context"
+  short_description: "Package Business Context for Business Context."
+  default_prompt: "Use Package Business Context with explicit provenance, confidence, and gaps."

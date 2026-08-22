@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Control Signals"
+  short_description: "Normalize Control Signals for Compliance Assurance."
+  default_prompt: "Use Normalize Control Signals with explicit provenance, confidence, and gaps."

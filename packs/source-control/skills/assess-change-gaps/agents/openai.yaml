@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Change Gaps"
+  short_description: "Assess Change Gaps for Source Control."
+  default_prompt: "Use Assess Change Gaps with explicit provenance, confidence, and gaps."

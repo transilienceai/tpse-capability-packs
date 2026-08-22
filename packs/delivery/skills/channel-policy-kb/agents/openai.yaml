@@ -1,0 +1,4 @@
+interface:
+  display_name: "Channel Policy Knowledge"
+  short_description: "Channel Policy Knowledge for Delivery."
+  default_prompt: "Use Channel Policy Knowledge with explicit provenance, confidence, and gaps."

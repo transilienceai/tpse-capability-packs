@@ -1,0 +1,514 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.threat-risk",
+  "version": "0.1.0",
+  "name": "Threat and Risk",
+  "description": "Threat corpus, exposure correlation, attack graphs, business risk, risk decisions, and remediation-leverage capabilities.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0",
+    "plugins": {
+      "transilience.cloud-assurance": "^0.1.0",
+      "transilience.code-assurance": "^0.1.0",
+      "transilience.identity-assurance": "^0.1.0"
+    }
+  },
+  "permissions": {
+    "network": [
+      "mitre.org",
+      "cisa.gov",
+      "first.org",
+      "nvd.nist.gov",
+      "ransomware.live",
+      "haveibeenpwned.com"
+    ],
+    "secrets": [],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content"
+    ],
+    "externalEffects": {
+      "reach": "public",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "tools": [
+      {
+        "id": "threat-feed-reader",
+        "name": "Threat feed reader",
+        "description": "Read and hash configured public threat feeds with freshness and source coverage.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "threat.intelligence.collect"
+        ],
+        "permissions": {
+          "network": [
+            "mitre.org",
+            "cisa.gov",
+            "first.org",
+            "nvd.nist.gov",
+            "ransomware.live",
+            "haveibeenpwned.com"
+          ],
+          "secrets": [],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "public",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "threat-correlator",
+        "name": "Threat correlator",
+        "description": "Join CVEs, techniques, actors, exposures, assets, packages, identities, and business applications.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "threat.correlate"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "attack-graph-engine",
+        "name": "Attack graph engine",
+        "description": "Build deterministic attack paths and rank remediations by chains severed.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "risk.attack-graph.build"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-threat-intelligence",
+        "name": "Collect Threat Intelligence",
+        "description": "Collect hashed, fresh public and tenant-private threat observations with source and legal/coverage gaps.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-threat-intelligence/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "threat/intelligence/corpus/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "threat.collect"
+        ]
+      },
+      {
+        "id": "normalize-threat-observations",
+        "name": "Normalize Threat Observations",
+        "description": "Normalize CVEs, techniques, actors, exposures, sources, confidence, and freshness without losing provenance.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-threat-observations/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "threat/intelligence/corpus/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "threat/intelligence/corpus/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "threat.normalize"
+        ]
+      },
+      {
+        "id": "attack-technique-kb",
+        "name": "Attack Technique Knowledge",
+        "description": "Apply extensible attack primitives, techniques, tactics, prerequisites, consequences, and mitigations.",
+        "runtime": "declarative",
+        "entrypoint": "skills/attack-technique-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "threat.knowledge"
+        ]
+      },
+      {
+        "id": "model-attack-paths",
+        "name": "Model Attack Paths",
+        "description": "Build and rank paths from observed entry points through identity, cloud, code, and data relationships to crown jewels.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-attack-paths/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "threat/intelligence/corpus/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "threat/attack/graph/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "threat.model"
+        ]
+      },
+      {
+        "id": "prioritize-risk-reduction",
+        "name": "Prioritize Risk Reduction",
+        "description": "Rank risk reduction by business consequence, likelihood, evidence confidence, chains severed, effort, and residual uncertainty.",
+        "runtime": "declarative",
+        "entrypoint": "skills/prioritize-risk-reduction/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "threat/attack/graph/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "threat/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "threat.assess"
+        ]
+      },
+      {
+        "id": "package-threat-risk",
+        "name": "Package Threat and Risk",
+        "description": "Package relevant threats, attack paths, risks, why, decisions, recommendations, unknowns, and verification.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-threat-risk/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "threat/risk/register/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "threat/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "threat.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "threat-intelligence-collector",
+        "name": "Threat Intelligence Collector",
+        "runtime": "machine",
+        "mission": "Maintain fresh, hashed, coverage-honest threat and exposure observations.",
+        "ownsOutcomes": [
+          "threat/risk/register/v1"
+        ],
+        "skills": [
+          "collect-threat-intelligence",
+          "normalize-threat-observations"
+        ],
+        "providesCapabilities": [
+          "threat.collect",
+          "threat.normalize"
+        ],
+        "produces": [
+          "threat/risk/register/v1"
+        ]
+      },
+      {
+        "id": "threat-risk-analyst",
+        "name": "Threat Risk Analyst",
+        "runtime": "machine",
+        "mission": "Explain the attack paths and business risks that actually exist and which fixes remove the most exposure.",
+        "ownsOutcomes": [
+          "threat/risk/register/v1"
+        ],
+        "skills": [
+          "attack-technique-kb",
+          "model-attack-paths",
+          "prioritize-risk-reduction",
+          "package-threat-risk"
+        ],
+        "providesCapabilities": [
+          "threat.model",
+          "threat.assess",
+          "threat.package"
+        ],
+        "produces": [
+          "threat/risk/register/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "prioritize-threat-risk",
+        "name": "Prioritize threat risk",
+        "asks": [
+          "Which relevant threats can reach what matters, how, and which few actions remove the most risk?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "threat/risk/register/v1"
+        ],
+        "defaultWorkflow": "threat-risk-workflow",
+        "recommendedAgents": [
+          "threat-intelligence-collector",
+          "threat-risk-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "threat-risk-workflow",
+        "name": "Threat and Risk workflow",
+        "description": "Which relevant threats can reach what matters, how, and which few actions remove the most risk?",
+        "steps": [
+          {
+            "id": "collect-threat-intelligence",
+            "uses": "collect-threat-intelligence",
+            "produces": [
+              {
+                "type": "threat/intelligence/corpus/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-threat-observations",
+            "uses": "normalize-threat-observations",
+            "needs": [
+              "collect-threat-intelligence"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "threat/intelligence/corpus/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "threat/intelligence/corpus/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "attack-technique-kb",
+            "uses": "attack-technique-kb",
+            "needs": [
+              "normalize-threat-observations"
+            ]
+          },
+          {
+            "id": "model-attack-paths",
+            "uses": "model-attack-paths",
+            "needs": [
+              "attack-technique-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "threat/intelligence/corpus/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "threat/attack/graph/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "prioritize-risk-reduction",
+            "uses": "prioritize-risk-reduction",
+            "needs": [
+              "model-attack-paths"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "threat/attack/graph/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "threat/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-threat-risk",
+            "uses": "package-threat-risk",
+            "needs": [
+              "prioritize-risk-reduction"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "threat/risk/register/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "threat/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "threat/risk/register/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "threat-intelligence-collector",
+            "threat-risk-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "threat-intelligence-corpus",
+        "name": "Threat intelligence corpus",
+        "schema": "schemas/threat-intelligence-corpus-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "threat-attack-graph",
+        "name": "Attack graph",
+        "schema": "schemas/threat-attack-graph-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "threat-risk-register",
+        "name": "Threat risk register",
+        "schema": "schemas/threat-risk-register-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "threat-risk-dashboard",
+        "name": "Threat and Risk outcome",
+        "accepts": [
+          "threat/risk/register/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Threat and Risk outcome",
+          "summaryPath": "summary",
+          "rowsPath": "risks",
+          "columns": [
+            "severity",
+            "path",
+            "businessImpact",
+            "recommendation"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Data Risk"
+  short_description: "Assess Data Risk for Data Security."
+  default_prompt: "Use Assess Data Risk with explicit provenance, confidence, and gaps."

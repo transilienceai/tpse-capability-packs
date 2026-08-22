@@ -1,0 +1,686 @@
+{
+  "apiVersion": "transilience.ai/capability-catalog/v1",
+  "status": "incubating",
+  "contract": {
+    "apiVersion": "transilience.ai/plugin/v1",
+    "status": "incubating",
+    "repository": "https://github.com/transilienceai/tpse",
+    "commit": "dfa52391934c5ad2d98155661b67fd53e8c78c36",
+    "schema": "plugin-manifest-v1.schema.json",
+    "note": "Pinned conformance snapshot. TPSE remains the contract source of truth."
+  },
+  "packs": [
+    {
+      "id": "transilience.business-context",
+      "name": "Business Context",
+      "description": "Evidence-linked organization, application, owner, vendor, policy, objective, and customer-confirmed business context.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/business-context",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:bf9cb0cdb2ddbc44afcd279131ad007a64c5a6b4b0a6f035da1c29b6f19b2ba5",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "What does the organization run, why does it matter, who owns it, and what important context is still unknown?"
+      ],
+      "capabilities": [
+        "business.assess",
+        "business.collect",
+        "business.documents.read",
+        "business.knowledge",
+        "business.model",
+        "business.normalize",
+        "business.package",
+        "business.portrait.build",
+        "business.public-context.collect"
+      ],
+      "agents": [
+        "business-context-analyst",
+        "business-context-collector"
+      ],
+      "defaultWorkflows": [
+        "business-context-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "business/entity/catalog/v1",
+        "business/knowledge/gaps/v1",
+        "business/portrait/v1"
+      ],
+      "producedArtifactTypes": [
+        "business/entity/catalog/v1",
+        "business/knowledge/gaps/v1",
+        "business/portrait/v1"
+      ],
+      "permissions": {
+        "network": [
+          "public-web"
+        ],
+        "secrets": [],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content",
+          "regulated-data"
+        ],
+        "externalEffects": {
+          "reach": "public",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.cloud-assurance",
+      "name": "Cloud Assurance",
+      "description": "Multi-cloud inventory, CSPM, topology, coverage, attack-surface, delta, and remediation-priority capabilities.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/cloud-assurance",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:abcb3b2029e183c374ac6468e80b6c76ac36c38bbb5c317fd1197ed2777d03e5",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "What exists, what is exposed or failing, why does it matter, and what should we fix first?"
+      ],
+      "capabilities": [
+        "cloud.assess",
+        "cloud.collect",
+        "cloud.connection",
+        "cloud.inventory.collect",
+        "cloud.knowledge",
+        "cloud.model",
+        "cloud.normalize",
+        "cloud.package",
+        "cloud.posture.scan",
+        "cloud.topology.build"
+      ],
+      "agents": [
+        "cloud-inventory-collector",
+        "cloud-posture-analyst"
+      ],
+      "defaultWorkflows": [
+        "cloud-assurance-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "cloud/assurance/outcome/v1",
+        "cloud/inventory/v1",
+        "cloud/posture/v1"
+      ],
+      "producedArtifactTypes": [
+        "cloud/assurance/outcome/v1",
+        "cloud/inventory/v1",
+        "cloud/posture/v1"
+      ],
+      "permissions": {
+        "network": [
+          "aws-api",
+          "azure-api",
+          "gcp-api"
+        ],
+        "secrets": [
+          "cloud-session-credentials"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.code-assurance",
+      "name": "Code Assurance",
+      "description": "Commit-scoped SAST, secret detection, SCA, SBOM, license, dataflow, risk, and verification capabilities.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/code-assurance",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:3493bd9c633d736dfbadfba9a5ea4bd5ddaf9c9c373224e0a3dc63dde3911ee2",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0",
+        "plugins": {
+          "transilience.source-control": "^0.1.0"
+        }
+      },
+      "questions": [
+        "What source, dependency, secret, and software-supply-chain risks matter, and what should we fix first?"
+      ],
+      "capabilities": [
+        "code.assess",
+        "code.collect",
+        "code.dataflow.build",
+        "code.knowledge",
+        "code.model",
+        "code.normalize",
+        "code.package",
+        "code.sast.scan",
+        "code.sbom.generate",
+        "code.sca.resolve",
+        "code.secrets.scan",
+        "code.supply-chain"
+      ],
+      "agents": [
+        "code-assurance-analyst",
+        "code-collector",
+        "software-supply-chain-analyst"
+      ],
+      "defaultWorkflows": [
+        "code-assurance-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "code/assurance/model/v1",
+        "code/risk/register/v1",
+        "code/source/inventory/v1"
+      ],
+      "producedArtifactTypes": [
+        "code/assurance/model/v1",
+        "code/risk/register/v1",
+        "code/source/inventory/v1"
+      ],
+      "permissions": {
+        "network": [
+          "api.osv.dev"
+        ],
+        "secrets": [],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "source-code"
+        ],
+        "externalEffects": {
+          "reach": "internal",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.compliance-assurance",
+      "name": "Compliance Assurance",
+      "description": "Framework curation, scoped evidence/control lineage, deterministic assertions, readiness gaps, remediation handoffs, and signed reports.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/compliance-assurance",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:66bfa1e147c048f71b57ce7d4d6fa9b414cc13c4b61e64f6ee67ba27ba019924",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0",
+        "plugins": {
+          "transilience.business-context": "^0.1.0",
+          "transilience.cloud-assurance": "^0.1.0",
+          "transilience.code-assurance": "^0.1.0",
+          "transilience.data-security": "^0.1.0",
+          "transilience.identity-assurance": "^0.1.0"
+        }
+      },
+      "questions": [
+        "Which controls are met, open, unknown, partial, or not applicable, why, and what work or decisions close the gaps?"
+      ],
+      "capabilities": [
+        "compliance.assess",
+        "compliance.collect",
+        "compliance.controls.evaluate",
+        "compliance.evidence.extract",
+        "compliance.knowledge",
+        "compliance.model",
+        "compliance.normalize",
+        "compliance.package",
+        "compliance.report.render"
+      ],
+      "agents": [
+        "assurance-evaluator",
+        "assurance-reporter",
+        "evidence-curator"
+      ],
+      "defaultWorkflows": [
+        "compliance-assurance-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "compliance/assurance/report/v1",
+        "compliance/evidence/matrix/v1",
+        "compliance/readiness/assessment/v1"
+      ],
+      "producedArtifactTypes": [
+        "compliance/assurance/report/v1",
+        "compliance/evidence/matrix/v1",
+        "compliance/readiness/assessment/v1"
+      ],
+      "permissions": {
+        "network": [],
+        "secrets": [],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content",
+          "regulated-data"
+        ],
+        "externalEffects": {
+          "reach": "internal",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.cost-assurance",
+      "name": "Cost Assurance",
+      "description": "Cloud billing collection, allocation confidence, anomalies, commitments, waste, business impact, recommendations, and savings verification.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/cost-assurance",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:116119e226b368d1ca7d3725a98136f59abc6ae41980fc868dee41c674a88401",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0",
+        "plugins": {
+          "transilience.cloud-assurance": "^0.1.0"
+        }
+      },
+      "questions": [
+        "What is driving spend, what is waste or anomalous, why, what should change, and how will savings be verified?"
+      ],
+      "capabilities": [
+        "cost.anomaly.detect",
+        "cost.assess",
+        "cost.billing.collect",
+        "cost.collect",
+        "cost.knowledge",
+        "cost.model",
+        "cost.normalize",
+        "cost.package",
+        "cost.recommendations.build"
+      ],
+      "agents": [
+        "cost-assurance-analyst",
+        "cost-collector"
+      ],
+      "defaultWorkflows": [
+        "cost-assurance-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "cost/allocation/model/v1",
+        "cost/assurance/outcome/v1",
+        "cost/driver/model/v1"
+      ],
+      "producedArtifactTypes": [
+        "cost/allocation/model/v1",
+        "cost/assurance/outcome/v1",
+        "cost/driver/model/v1"
+      ],
+      "permissions": {
+        "network": [
+          "aws-billing-api",
+          "azure-cost-api",
+          "gcp-billing-api"
+        ],
+        "secrets": [
+          "cloud-billing-credentials"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.data-security",
+      "name": "Data Security",
+      "description": "Metadata-first data discovery, separately approved bounded content classification, dataflow, obligation, and risk analysis.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/data-security",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:263b3562718e5ff89b3cb079c1d0d783eb85332e8da55eab70e0d861e2cb9c9b",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "Where is sensitive data, how does it move, what is exposed, and what must we decide or fix?"
+      ],
+      "capabilities": [
+        "data.assess",
+        "data.classify",
+        "data.collect",
+        "data.content.classify",
+        "data.content.sample",
+        "data.knowledge",
+        "data.model",
+        "data.normalize",
+        "data.package",
+        "data.source.connection",
+        "data.source.enumerate"
+      ],
+      "agents": [
+        "data-flow-analyst",
+        "data-source-collector",
+        "sensitive-data-analyst"
+      ],
+      "defaultWorkflows": [
+        "data-security-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "data/catalog/v1",
+        "data/flow/model/v1",
+        "data/risk/register/v1"
+      ],
+      "producedArtifactTypes": [
+        "data/catalog/v1",
+        "data/flow/model/v1",
+        "data/risk/register/v1"
+      ],
+      "permissions": {
+        "network": [
+          "aws-api",
+          "database-endpoint"
+        ],
+        "secrets": [
+          "data-source-credentials"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content",
+          "regulated-data"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.delivery",
+      "name": "Delivery",
+      "description": "Internal assignment, Slack outcome delivery, Jira/ServiceNow delegation, receipts, retries, dead letters, and audience-safe summaries.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/delivery",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:e7c8a242cb98f44bd5d50c8c5b4dce3449cf6a1a0a9028b48ded661d2e4cc908",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "Who needs this outcome, where should it go, what approval is required, and was it delivered successfully?"
+      ],
+      "capabilities": [
+        "delivery.assess",
+        "delivery.collect",
+        "delivery.internal.route",
+        "delivery.itsm.create",
+        "delivery.jira.connection",
+        "delivery.knowledge",
+        "delivery.model",
+        "delivery.normalize",
+        "delivery.package",
+        "delivery.servicenow.connection",
+        "delivery.slack.connection",
+        "delivery.slack.publish"
+      ],
+      "agents": [
+        "outcome-publisher",
+        "work-coordinator"
+      ],
+      "defaultWorkflows": [
+        "delivery-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "delivery/outcome/v1",
+        "delivery/receipts/v1",
+        "delivery/work/routing/v1"
+      ],
+      "producedArtifactTypes": [
+        "delivery/outcome/v1",
+        "delivery/receipts/v1",
+        "delivery/work/routing/v1"
+      ],
+      "permissions": {
+        "network": [
+          "slack.com",
+          "atlassian.net",
+          "service-now.com"
+        ],
+        "secrets": [
+          "delivery-oauth"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content"
+        ],
+        "externalEffects": {
+          "reach": "public",
+          "changes": true,
+          "reversible": false,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.identity-assurance",
+      "name": "Identity Assurance",
+      "description": "Identity inventory, entitlement normalization, privilege paths, MFA/lifecycle controls, and decision-quality user access review.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/identity-assurance",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:e1110ceb2b1c57e80b781581aee264a3e27b40753a5f8deb4cc0ffeb182f2a91",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "Who has inappropriate, stale, privileged, or conflicting access, why does it matter, and what should change?"
+      ],
+      "capabilities": [
+        "identity.access-review.evaluate",
+        "identity.access.revoke",
+        "identity.assess",
+        "identity.collect",
+        "identity.connection",
+        "identity.directory.collect",
+        "identity.entitlements.model",
+        "identity.knowledge",
+        "identity.model",
+        "identity.normalize",
+        "identity.package"
+      ],
+      "agents": [
+        "access-review-analyst",
+        "identity-collector"
+      ],
+      "defaultWorkflows": [
+        "identity-assurance-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "identity/access/model/v1",
+        "identity/access/review/v1",
+        "identity/inventory/v1"
+      ],
+      "producedArtifactTypes": [
+        "identity/access/model/v1",
+        "identity/access/review/v1",
+        "identity/inventory/v1"
+      ],
+      "permissions": {
+        "network": [
+          "okta-api",
+          "microsoft-graph",
+          "google-admin"
+        ],
+        "secrets": [
+          "identity-read-credentials",
+          "identity-write-credentials"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": true,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.source-control",
+      "name": "Source Control",
+      "description": "Provider-neutral repository, branch, pull-request, and change-management evidence with separately gated write actions.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/source-control",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:6c0eb03d58fd1336050bc553562e70d32b9a0c4da327c4cb16fbe93a4a6a9dcf",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "Are software changes reviewed, protected, attributable, and evidenced?"
+      ],
+      "capabilities": [
+        "source-control.assess",
+        "source-control.change-evidence.read",
+        "source-control.collect",
+        "source-control.connection",
+        "source-control.knowledge",
+        "source-control.model",
+        "source-control.normalize",
+        "source-control.package",
+        "source-control.pull-request.create",
+        "source-control.repository.metadata",
+        "source-control.repository.snapshot"
+      ],
+      "agents": [
+        "change-assurance-analyst",
+        "source-control-collector"
+      ],
+      "defaultWorkflows": [
+        "source-control-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "source/control/assurance/v1",
+        "source/control/change/model/v1",
+        "source/control/repository/catalog/v1"
+      ],
+      "producedArtifactTypes": [
+        "source/control/assurance/v1",
+        "source/control/change/model/v1",
+        "source/control/repository/catalog/v1"
+      ],
+      "permissions": {
+        "network": [
+          "github.com",
+          "gitlab.com",
+          "bitbucket.org"
+        ],
+        "secrets": [
+          "source-control-oauth"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "source-code"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": true,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
+      "id": "transilience.threat-risk",
+      "name": "Threat and Risk",
+      "description": "Threat corpus, exposure correlation, attack graphs, business risk, risk decisions, and remediation-leverage capabilities.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/threat-risk",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:62e01f819d34df4141d2e1012416adad3d063a71577f21e154caf421a6ff19be",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0",
+        "plugins": {
+          "transilience.cloud-assurance": "^0.1.0",
+          "transilience.code-assurance": "^0.1.0",
+          "transilience.identity-assurance": "^0.1.0"
+        }
+      },
+      "questions": [
+        "Which relevant threats can reach what matters, how, and which few actions remove the most risk?"
+      ],
+      "capabilities": [
+        "risk.attack-graph.build",
+        "threat.assess",
+        "threat.collect",
+        "threat.correlate",
+        "threat.intelligence.collect",
+        "threat.knowledge",
+        "threat.model",
+        "threat.normalize",
+        "threat.package"
+      ],
+      "agents": [
+        "threat-intelligence-collector",
+        "threat-risk-analyst"
+      ],
+      "defaultWorkflows": [
+        "threat-risk-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "threat/attack/graph/v1",
+        "threat/intelligence/corpus/v1",
+        "threat/risk/register/v1"
+      ],
+      "producedArtifactTypes": [
+        "threat/attack/graph/v1",
+        "threat/intelligence/corpus/v1",
+        "threat/risk/register/v1"
+      ],
+      "permissions": {
+        "network": [
+          "mitre.org",
+          "cisa.gov",
+          "first.org",
+          "nvd.nist.gov",
+          "ransomware.live",
+          "haveibeenpwned.com"
+        ],
+        "secrets": [],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "customer-content"
+        ],
+        "externalEffects": {
+          "reach": "public",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    }
+  ]
+}

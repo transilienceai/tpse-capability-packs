@@ -1,0 +1,526 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.compliance-assurance",
+  "version": "0.1.0",
+  "name": "Compliance Assurance",
+  "description": "Framework curation, scoped evidence/control lineage, deterministic assertions, readiness gaps, remediation handoffs, and signed reports.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0",
+    "plugins": {
+      "transilience.business-context": "^0.1.0",
+      "transilience.cloud-assurance": "^0.1.0",
+      "transilience.code-assurance": "^0.1.0",
+      "transilience.data-security": "^0.1.0",
+      "transilience.identity-assurance": "^0.1.0"
+    }
+  },
+  "permissions": {
+    "network": [],
+    "secrets": [],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content",
+      "regulated-data"
+    ],
+    "externalEffects": {
+      "reach": "internal",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "tools": [
+      {
+        "id": "evidence-extractor",
+        "name": "Evidence extractor",
+        "description": "Extract attributable facts from approved evidence while preserving originals and errors.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "compliance.evidence.extract"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "control-evaluator",
+        "name": "Control evaluator",
+        "description": "Evaluate versioned deterministic rules over a sealed evidence snapshot and declared scope.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "compliance.controls.evaluate"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata",
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "assurance-report-renderer",
+        "name": "Assurance report renderer",
+        "description": "Render immutable reports from typed assurance artifacts without inventing content.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "compliance.report.render"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata",
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-control-evidence",
+        "name": "Collect Control Evidence",
+        "description": "Collect reusable evidence and record missing, denied, failed, unavailable, stale, and looked-found-none states separately.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-control-evidence/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "compliance/evidence/matrix/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "compliance.collect"
+        ]
+      },
+      {
+        "id": "normalize-control-signals",
+        "name": "Normalize Control Signals",
+        "description": "Normalize evidence, scanner, business, code, cloud, data, and identity signals into attributable control inputs.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-control-signals/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "compliance/evidence/matrix/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "compliance/evidence/matrix/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "compliance.normalize"
+        ]
+      },
+      {
+        "id": "framework-control-kb",
+        "name": "Framework Control Knowledge",
+        "description": "Maintain versioned framework requirements, unified controls, mappings, evidence expectations, and applicability logic.",
+        "runtime": "declarative",
+        "entrypoint": "skills/framework-control-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "compliance.knowledge"
+        ]
+      },
+      {
+        "id": "model-control-evidence",
+        "name": "Model Control Evidence",
+        "description": "Build scope-to-control-to-assertion-to-evidence lineage and preserve independent-engine disagreement.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-control-evidence/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "compliance/evidence/matrix/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "compliance/readiness/assessment/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "compliance.model"
+        ]
+      },
+      {
+        "id": "assess-readiness-gaps",
+        "name": "Assess Readiness Gaps",
+        "description": "Determine met, open, unknown, partial, and not-applicable states; explain what evidence establishes and what remains.",
+        "runtime": "declarative",
+        "entrypoint": "skills/assess-readiness-gaps/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "compliance/readiness/assessment/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "compliance/assurance/report/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "compliance.assess"
+        ]
+      },
+      {
+        "id": "package-assurance-report",
+        "name": "Package Assurance Report",
+        "description": "Package readiness, why, risk, recommendations, conclusion, scope, provenance, decisions, work, and sign-off.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-assurance-report/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "compliance/assurance/report/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "compliance/assurance/report/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "compliance.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "evidence-curator",
+        "name": "Evidence Curator",
+        "runtime": "machine",
+        "mission": "Maintain reusable, attributable evidence and honest coverage gaps across programmes.",
+        "ownsOutcomes": [
+          "compliance/assurance/report/v1"
+        ],
+        "skills": [
+          "collect-control-evidence",
+          "normalize-control-signals"
+        ],
+        "providesCapabilities": [
+          "compliance.collect",
+          "compliance.normalize"
+        ],
+        "produces": [
+          "compliance/assurance/report/v1"
+        ]
+      },
+      {
+        "id": "assurance-evaluator",
+        "name": "Assurance Evaluator",
+        "runtime": "machine",
+        "mission": "Own deterministic control assertions, readiness states, evidence sufficiency, and fresh-run verification.",
+        "ownsOutcomes": [
+          "compliance/assurance/report/v1"
+        ],
+        "skills": [
+          "framework-control-kb",
+          "model-control-evidence",
+          "assess-readiness-gaps"
+        ],
+        "providesCapabilities": [
+          "compliance.model",
+          "compliance.assess"
+        ],
+        "produces": [
+          "compliance/assurance/report/v1"
+        ]
+      },
+      {
+        "id": "assurance-reporter",
+        "name": "Assurance Reporter",
+        "runtime": "machine",
+        "mission": "Produce immutable, source-traceable reports and request named sign-off before publication.",
+        "ownsOutcomes": [
+          "compliance/assurance/report/v1"
+        ],
+        "skills": [
+          "package-assurance-report"
+        ],
+        "providesCapabilities": [
+          "compliance.package"
+        ],
+        "produces": [
+          "compliance/assurance/report/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "assess-compliance-readiness",
+        "name": "Assess compliance readiness",
+        "asks": [
+          "Which controls are met, open, unknown, partial, or not applicable, why, and what work or decisions close the gaps?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "compliance/assurance/report/v1"
+        ],
+        "defaultWorkflow": "compliance-assurance-workflow",
+        "recommendedAgents": [
+          "evidence-curator",
+          "assurance-evaluator",
+          "assurance-reporter"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "compliance-assurance-workflow",
+        "name": "Compliance Assurance workflow",
+        "description": "Which controls are met, open, unknown, partial, or not applicable, why, and what work or decisions close the gaps?",
+        "steps": [
+          {
+            "id": "collect-control-evidence",
+            "uses": "collect-control-evidence",
+            "produces": [
+              {
+                "type": "compliance/evidence/matrix/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-control-signals",
+            "uses": "normalize-control-signals",
+            "needs": [
+              "collect-control-evidence"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "compliance/evidence/matrix/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "compliance/evidence/matrix/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "framework-control-kb",
+            "uses": "framework-control-kb",
+            "needs": [
+              "normalize-control-signals"
+            ]
+          },
+          {
+            "id": "model-control-evidence",
+            "uses": "model-control-evidence",
+            "needs": [
+              "framework-control-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "compliance/evidence/matrix/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "compliance/readiness/assessment/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "assess-readiness-gaps",
+            "uses": "assess-readiness-gaps",
+            "needs": [
+              "model-control-evidence"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "compliance/readiness/assessment/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "compliance/assurance/report/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-assurance-report",
+            "uses": "package-assurance-report",
+            "needs": [
+              "assess-readiness-gaps"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "compliance/assurance/report/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "compliance/assurance/report/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "compliance/assurance/report/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "evidence-curator",
+            "assurance-evaluator",
+            "assurance-reporter"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "compliance-evidence-matrix",
+        "name": "Evidence matrix",
+        "schema": "schemas/compliance-evidence-matrix-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "compliance-readiness-assessment",
+        "name": "Readiness assessment",
+        "schema": "schemas/compliance-readiness-assessment-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "compliance-assurance-report",
+        "name": "Assurance report",
+        "schema": "schemas/compliance-assurance-report-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "compliance-assurance-dashboard",
+        "name": "Compliance Assurance outcome",
+        "accepts": [
+          "compliance/assurance/report/v1"
+        ],
+        "renderer": "matrix",
+        "options": {
+          "title": "Compliance Assurance outcome",
+          "summaryPath": "summary",
+          "rowsPath": "verdicts",
+          "columns": [
+            "control",
+            "status",
+            "why",
+            "evidence",
+            "gap",
+            "nextAction"
+          ]
+        }
+      }
+    ]
+  }
+}

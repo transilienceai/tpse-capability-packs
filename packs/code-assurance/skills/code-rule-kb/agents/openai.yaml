@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Rule Knowledge"
+  short_description: "Code Rule Knowledge for Code Assurance."
+  default_prompt: "Use Code Rule Knowledge with explicit provenance, confidence, and gaps."

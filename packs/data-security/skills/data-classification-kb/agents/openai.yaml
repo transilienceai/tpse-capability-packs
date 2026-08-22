@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Classification Knowledge"
+  short_description: "Data Classification Knowledge for Data Security."
+  default_prompt: "Use Data Classification Knowledge with explicit provenance, confidence, and gaps."

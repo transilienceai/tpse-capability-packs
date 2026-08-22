@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cost Policy Knowledge"
+  short_description: "Cost Policy Knowledge for Cost Assurance."
+  default_prompt: "Use Cost Policy Knowledge with explicit provenance, confidence, and gaps."

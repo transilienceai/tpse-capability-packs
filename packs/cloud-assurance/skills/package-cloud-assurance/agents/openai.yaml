@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Cloud Assurance"
+  short_description: "Package Cloud Assurance for Cloud Assurance."
+  default_prompt: "Use Package Cloud Assurance with explicit provenance, confidence, and gaps."

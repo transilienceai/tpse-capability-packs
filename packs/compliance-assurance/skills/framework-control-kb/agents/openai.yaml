@@ -1,0 +1,4 @@
+interface:
+  display_name: "Framework Control Knowledge"
+  short_description: "Framework Control Knowledge for Compliance Assurance."
+  default_prompt: "Use Framework Control Knowledge with explicit provenance, confidence, and gaps."

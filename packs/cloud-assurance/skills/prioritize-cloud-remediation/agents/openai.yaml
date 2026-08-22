@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prioritize Cloud Remediation"
+  short_description: "Prioritize Cloud Remediation for Cloud Assurance."
+  default_prompt: "Use Prioritize Cloud Remediation with explicit provenance, confidence, and gaps."

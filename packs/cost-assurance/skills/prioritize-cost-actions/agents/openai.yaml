@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prioritize Cost Actions"
+  short_description: "Prioritize Cost Actions for Cost Assurance."
+  default_prompt: "Use Prioritize Cost Actions with explicit provenance, confidence, and gaps."

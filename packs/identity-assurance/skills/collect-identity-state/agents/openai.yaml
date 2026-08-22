@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Identity State"
+  short_description: "Collect Identity State for Identity Assurance."
+  default_prompt: "Use Collect Identity State with explicit provenance, confidence, and gaps."

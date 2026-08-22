@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Code Risk"
+  short_description: "Model Code Risk for Code Assurance."
+  default_prompt: "Use Model Code Risk with explicit provenance, confidence, and gaps."

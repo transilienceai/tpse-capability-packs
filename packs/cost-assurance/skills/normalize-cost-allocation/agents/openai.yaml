@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Cost Allocation"
+  short_description: "Normalize Cost Allocation for Cost Assurance."
+  default_prompt: "Use Normalize Cost Allocation with explicit provenance, confidence, and gaps."

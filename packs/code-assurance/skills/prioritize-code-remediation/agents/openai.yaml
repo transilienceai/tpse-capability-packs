@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prioritize Code Remediation"
+  short_description: "Prioritize Code Remediation for Code Assurance."
+  default_prompt: "Use Prioritize Code Remediation with explicit provenance, confidence, and gaps."

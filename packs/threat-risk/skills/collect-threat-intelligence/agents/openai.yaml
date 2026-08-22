@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Threat Intelligence"
+  short_description: "Collect Threat Intelligence for Threat and Risk."
+  default_prompt: "Use Collect Threat Intelligence with explicit provenance, confidence, and gaps."

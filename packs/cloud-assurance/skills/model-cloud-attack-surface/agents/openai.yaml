@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Cloud Attack Surface"
+  short_description: "Model Cloud Attack Surface for Cloud Assurance."
+  default_prompt: "Use Model Cloud Attack Surface with explicit provenance, confidence, and gaps."

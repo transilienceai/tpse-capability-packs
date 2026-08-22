@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Delivery Receipts"
+  short_description: "Normalize Delivery Receipts for Delivery."
+  default_prompt: "Use Normalize Delivery Receipts with explicit provenance, confidence, and gaps."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Work Routing"
+  short_description: "Model Work Routing for Delivery."
+  default_prompt: "Use Model Work Routing with explicit provenance, confidence, and gaps."

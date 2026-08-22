@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Assurance Report"
+  short_description: "Package Assurance Report for Compliance Assurance."
+  default_prompt: "Use Package Assurance Report with explicit provenance, confidence, and gaps."

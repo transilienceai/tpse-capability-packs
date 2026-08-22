@@ -1,0 +1,27 @@
+{
+  "name": "tpse-capability-packs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Official declarative capability packs for TPSE and Hermes.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-capability-packs.mjs",
+    "catalog": "node scripts/build-catalog.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test:conformance": "node --test tests/contract/*.test.mjs",
+    "test:permissions": "node --test tests/permissions/*.test.mjs",
+    "test:schemas": "node --test tests/schemas/*.test.mjs",
+    "test:workflows": "node --test tests/workflows/*.test.mjs",
+    "test:generation": "node --test tests/generation/*.test.mjs",
+    "test:digests": "node --test tests/digests/*.test.mjs",
+    "test": "npm run test:conformance && npm run test:permissions && npm run test:schemas && npm run test:workflows && npm run test:generation && npm run test:digests",
+    "pack": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "semver": "^7.7.2"
+  }
+}

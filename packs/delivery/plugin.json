@@ -1,0 +1,560 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.delivery",
+  "version": "0.1.0",
+  "name": "Delivery",
+  "description": "Internal assignment, Slack outcome delivery, Jira/ServiceNow delegation, receipts, retries, dead letters, and audience-safe summaries.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "slack.com",
+      "atlassian.net",
+      "service-now.com"
+    ],
+    "secrets": [
+      "delivery-oauth"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content"
+    ],
+    "externalEffects": {
+      "reach": "public",
+      "changes": true,
+      "reversible": false,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "integrations": [
+      {
+        "id": "slack",
+        "name": "Slack",
+        "description": "Connect one selected Slack destination through provider consent.",
+        "runtime": "declarative",
+        "auth": "oauth2",
+        "providesCapabilities": [
+          "delivery.slack.connection"
+        ]
+      },
+      {
+        "id": "jira",
+        "name": "Jira",
+        "description": "Connect selected Jira projects for approved work delegation.",
+        "runtime": "declarative",
+        "auth": "oauth2",
+        "providesCapabilities": [
+          "delivery.jira.connection"
+        ]
+      },
+      {
+        "id": "servicenow",
+        "name": "ServiceNow",
+        "description": "Connect selected ServiceNow routing scopes for approved work delegation.",
+        "runtime": "declarative",
+        "auth": "oauth2",
+        "providesCapabilities": [
+          "delivery.servicenow.connection"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "internal-work-router",
+        "name": "Internal work router",
+        "description": "Assign work to a real organization member without overwriting a manual assignment.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "delivery.internal.route"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "slack-outcome-publisher",
+        "name": "Slack outcome publisher",
+        "description": "Publish one concise, non-empty outcome delta with a link to full evidence.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "delivery.slack.publish"
+        ],
+        "permissions": {
+          "network": [
+            "slack.com"
+          ],
+          "secrets": [
+            "delivery-oauth"
+          ],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "public",
+            "changes": true,
+            "reversible": false,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "approve-slack-destination",
+              "reason": "Slack publication is an attributed external communication."
+            }
+          ]
+        }
+      },
+      {
+        "id": "itsm-ticket-writer",
+        "name": "ITSM ticket writer",
+        "description": "Create an approved idempotent Jira or ServiceNow ticket and retain the external receipt.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "delivery.itsm.create"
+        ],
+        "permissions": {
+          "network": [
+            "atlassian.net",
+            "service-now.com"
+          ],
+          "secrets": [
+            "delivery-oauth"
+          ],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata",
+            "customer-content"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": true,
+            "reversible": true,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "approve-external-ticket",
+              "reason": "Creating an external ticket changes a customer work system."
+            }
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-delivery-state",
+        "name": "Collect Delivery State",
+        "description": "Collect assignment, outbox, destination, receipt, retry, and external-status state with provenance.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-delivery-state/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "delivery/work/routing/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "delivery.collect"
+        ]
+      },
+      {
+        "id": "normalize-delivery-receipts",
+        "name": "Normalize Delivery Receipts",
+        "description": "Normalize Slack, Jira, ServiceNow, and internal work state into idempotent delivery artifacts.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-delivery-receipts/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "delivery/work/routing/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "delivery/work/routing/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "delivery.normalize"
+        ]
+      },
+      {
+        "id": "channel-policy-kb",
+        "name": "Channel Policy Knowledge",
+        "description": "Apply audience, channel, content, confidentiality, escalation, and attribution policy.",
+        "runtime": "declarative",
+        "entrypoint": "skills/channel-policy-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "delivery.knowledge"
+        ]
+      },
+      {
+        "id": "model-work-routing",
+        "name": "Model Work Routing",
+        "description": "Model accountable owners, destinations, dependencies, retries, blockers, and scheduled delivery.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-work-routing/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "delivery/work/routing/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "delivery/receipts/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "delivery.model"
+        ]
+      },
+      {
+        "id": "decide-delivery-path",
+        "name": "Decide Delivery Path",
+        "description": "Choose the safest useful destination, content depth, timing, fallback, and required approval.",
+        "runtime": "declarative",
+        "entrypoint": "skills/decide-delivery-path/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "delivery/receipts/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "delivery/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "delivery.assess"
+        ]
+      },
+      {
+        "id": "package-outcome-delivery",
+        "name": "Package Outcome Delivery",
+        "description": "Package a concise non-empty outcome delta with why, action, evidence link, run state, and next schedule.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-outcome-delivery/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "delivery/outcome/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "delivery/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "delivery.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "work-coordinator",
+        "name": "Work Coordinator",
+        "runtime": "machine",
+        "mission": "Route work internally and preserve accountable ownership, blockers, and delivery state.",
+        "ownsOutcomes": [
+          "delivery/outcome/v1"
+        ],
+        "skills": [
+          "collect-delivery-state",
+          "normalize-delivery-receipts",
+          "model-work-routing"
+        ],
+        "providesCapabilities": [
+          "delivery.collect",
+          "delivery.normalize",
+          "delivery.model"
+        ],
+        "produces": [
+          "delivery/outcome/v1"
+        ]
+      },
+      {
+        "id": "outcome-publisher",
+        "name": "Outcome Publisher",
+        "runtime": "machine",
+        "mission": "Deliver concise, audience-safe, non-empty outcomes with provenance, approval, and receipts.",
+        "ownsOutcomes": [
+          "delivery/outcome/v1"
+        ],
+        "skills": [
+          "channel-policy-kb",
+          "decide-delivery-path",
+          "package-outcome-delivery"
+        ],
+        "providesCapabilities": [
+          "delivery.assess",
+          "delivery.package"
+        ],
+        "produces": [
+          "delivery/outcome/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "deliver-assurance-outcomes",
+        "name": "Deliver assurance outcomes",
+        "asks": [
+          "Who needs this outcome, where should it go, what approval is required, and was it delivered successfully?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "delivery/outcome/v1"
+        ],
+        "defaultWorkflow": "delivery-workflow",
+        "recommendedAgents": [
+          "work-coordinator",
+          "outcome-publisher"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "delivery-workflow",
+        "name": "Delivery workflow",
+        "description": "Who needs this outcome, where should it go, what approval is required, and was it delivered successfully?",
+        "steps": [
+          {
+            "id": "collect-delivery-state",
+            "uses": "collect-delivery-state",
+            "produces": [
+              {
+                "type": "delivery/work/routing/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-delivery-receipts",
+            "uses": "normalize-delivery-receipts",
+            "needs": [
+              "collect-delivery-state"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "delivery/work/routing/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "delivery/work/routing/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "channel-policy-kb",
+            "uses": "channel-policy-kb",
+            "needs": [
+              "normalize-delivery-receipts"
+            ]
+          },
+          {
+            "id": "model-work-routing",
+            "uses": "model-work-routing",
+            "needs": [
+              "channel-policy-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "delivery/work/routing/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "delivery/receipts/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "decide-delivery-path",
+            "uses": "decide-delivery-path",
+            "needs": [
+              "model-work-routing"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "delivery/receipts/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "delivery/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-outcome-delivery",
+            "uses": "package-outcome-delivery",
+            "needs": [
+              "decide-delivery-path"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "delivery/outcome/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "delivery/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "delivery/outcome/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "work-coordinator",
+            "outcome-publisher"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "delivery-work-routing",
+        "name": "Work routing",
+        "schema": "schemas/delivery-work-routing-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "delivery-receipts",
+        "name": "Delivery receipts",
+        "schema": "schemas/delivery-receipts-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "delivery-outcome",
+        "name": "Delivered outcome",
+        "schema": "schemas/delivery-outcome-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "delivery-dashboard",
+        "name": "Delivery outcome",
+        "accepts": [
+          "delivery/outcome/v1"
+        ],
+        "renderer": "timeline",
+        "options": {
+          "title": "Delivery outcome",
+          "summaryPath": "summary",
+          "rowsPath": "messages",
+          "columns": [
+            "at",
+            "destination",
+            "status",
+            "summary",
+            "receipt"
+          ]
+        }
+      }
+    ]
+  }
+}

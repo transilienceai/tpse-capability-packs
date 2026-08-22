@@ -1,0 +1,8 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "status": "incubating",
+  "repository": "https://github.com/transilienceai/tpse",
+  "commit": "dfa52391934c5ad2d98155661b67fd53e8c78c36",
+  "schema": "plugin-manifest-v1.schema.json",
+  "note": "Pinned conformance snapshot. TPSE remains the contract source of truth."
+}

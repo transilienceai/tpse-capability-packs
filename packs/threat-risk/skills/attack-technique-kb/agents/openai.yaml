@@ -1,0 +1,4 @@
+interface:
+  display_name: "Attack Technique Knowledge"
+  short_description: "Attack Technique Knowledge for Threat and Risk."
+  default_prompt: "Use Attack Technique Knowledge with explicit provenance, confidence, and gaps."

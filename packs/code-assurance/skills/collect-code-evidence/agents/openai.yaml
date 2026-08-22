@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Code Evidence"
+  short_description: "Collect Code Evidence for Code Assurance."
+  default_prompt: "Use Collect Code Evidence with explicit provenance, confidence, and gaps."

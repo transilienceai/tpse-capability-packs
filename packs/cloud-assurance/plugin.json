@@ -1,0 +1,522 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.cloud-assurance",
+  "version": "0.1.0",
+  "name": "Cloud Assurance",
+  "description": "Multi-cloud inventory, CSPM, topology, coverage, attack-surface, delta, and remediation-priority capabilities.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "aws-api",
+      "azure-api",
+      "gcp-api"
+    ],
+    "secrets": [
+      "cloud-session-credentials"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata"
+    ],
+    "externalEffects": {
+      "reach": "customer-account",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "integrations": [
+      {
+        "id": "cloud-account",
+        "name": "Cloud account",
+        "description": "Connect selected AWS, Azure, or GCP scopes using short-lived read-only credentials.",
+        "runtime": "declarative",
+        "auth": "short-lived-credentials",
+        "providesCapabilities": [
+          "cloud.connection"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "cloud-inventory-reader",
+        "name": "Cloud inventory reader",
+        "description": "Collect accounts, regions, resources, identities, and relationships.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cloud.inventory.collect"
+        ],
+        "permissions": {
+          "network": [
+            "aws-api",
+            "azure-api",
+            "gcp-api"
+          ],
+          "secrets": [
+            "cloud-session-credentials"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "cloud-posture-scanner",
+        "name": "Cloud posture scanner",
+        "description": "Run a versioned posture profile and preserve service errors and raw configuration.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cloud.posture.scan"
+        ],
+        "permissions": {
+          "network": [
+            "aws-api",
+            "azure-api",
+            "gcp-api"
+          ],
+          "secrets": [
+            "cloud-session-credentials"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "cloud-topology-builder",
+        "name": "Cloud topology builder",
+        "description": "Build deterministic resource, trust, network, and service relationships.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "cloud.topology.build"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-cloud-inventory",
+        "name": "Collect Cloud Inventory",
+        "description": "Collect read-only cloud inventory with explicit account, region, service, and permission coverage.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-cloud-inventory/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "cloud/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cloud.collect"
+        ]
+      },
+      {
+        "id": "normalize-cloud-findings",
+        "name": "Normalize Cloud Findings",
+        "description": "Normalize posture findings, raw configuration, duplicates, service errors, and scanner provenance.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-cloud-findings/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "cloud/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cloud/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cloud.normalize"
+        ]
+      },
+      {
+        "id": "cloud-control-kb",
+        "name": "Cloud Control Knowledge",
+        "description": "Apply versioned hardening, compliance, exposure, and provider-control knowledge.",
+        "runtime": "declarative",
+        "entrypoint": "skills/cloud-control-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "cloud.knowledge"
+        ]
+      },
+      {
+        "id": "model-cloud-attack-surface",
+        "name": "Model Cloud Attack Surface",
+        "description": "Model public entry points, trust, topology, identity reach, and crown-jewel paths.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-cloud-attack-surface/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "cloud/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cloud/posture/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cloud.model"
+        ]
+      },
+      {
+        "id": "prioritize-cloud-remediation",
+        "name": "Prioritize Cloud Remediation",
+        "description": "Rank fixes by business impact, attack-path reduction, effort, confidence, and verification.",
+        "runtime": "declarative",
+        "entrypoint": "skills/prioritize-cloud-remediation/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "cloud/posture/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cloud/assurance/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cloud.assess"
+        ]
+      },
+      {
+        "id": "package-cloud-assurance",
+        "name": "Package Cloud Assurance",
+        "description": "Package posture, coverage, service errors, risk, deltas, and action with exact provenance.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-cloud-assurance/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "cloud/assurance/outcome/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "cloud/assurance/outcome/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "cloud.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "cloud-inventory-collector",
+        "name": "Cloud Inventory Collector",
+        "runtime": "machine",
+        "mission": "Maintain a coverage-honest inventory and cloud topology.",
+        "ownsOutcomes": [
+          "cloud/assurance/outcome/v1"
+        ],
+        "skills": [
+          "collect-cloud-inventory",
+          "normalize-cloud-findings"
+        ],
+        "providesCapabilities": [
+          "cloud.collect",
+          "cloud.normalize"
+        ],
+        "produces": [
+          "cloud/assurance/outcome/v1"
+        ]
+      },
+      {
+        "id": "cloud-posture-analyst",
+        "name": "Cloud Posture Analyst",
+        "runtime": "machine",
+        "mission": "Explain configuration and attack-surface risk and prioritize verifiable cloud fixes.",
+        "ownsOutcomes": [
+          "cloud/assurance/outcome/v1"
+        ],
+        "skills": [
+          "cloud-control-kb",
+          "model-cloud-attack-surface",
+          "prioritize-cloud-remediation",
+          "package-cloud-assurance"
+        ],
+        "providesCapabilities": [
+          "cloud.model",
+          "cloud.assess",
+          "cloud.package"
+        ],
+        "produces": [
+          "cloud/assurance/outcome/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "assess-cloud-assurance",
+        "name": "Assess cloud assurance",
+        "asks": [
+          "What exists, what is exposed or failing, why does it matter, and what should we fix first?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "cloud/assurance/outcome/v1"
+        ],
+        "defaultWorkflow": "cloud-assurance-workflow",
+        "recommendedAgents": [
+          "cloud-inventory-collector",
+          "cloud-posture-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "cloud-assurance-workflow",
+        "name": "Cloud Assurance workflow",
+        "description": "What exists, what is exposed or failing, why does it matter, and what should we fix first?",
+        "steps": [
+          {
+            "id": "collect-cloud-inventory",
+            "uses": "collect-cloud-inventory",
+            "produces": [
+              {
+                "type": "cloud/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-cloud-findings",
+            "uses": "normalize-cloud-findings",
+            "needs": [
+              "collect-cloud-inventory"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cloud/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cloud/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "cloud-control-kb",
+            "uses": "cloud-control-kb",
+            "needs": [
+              "normalize-cloud-findings"
+            ]
+          },
+          {
+            "id": "model-cloud-attack-surface",
+            "uses": "model-cloud-attack-surface",
+            "needs": [
+              "cloud-control-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cloud/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cloud/posture/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "prioritize-cloud-remediation",
+            "uses": "prioritize-cloud-remediation",
+            "needs": [
+              "model-cloud-attack-surface"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cloud/posture/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cloud/assurance/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-cloud-assurance",
+            "uses": "package-cloud-assurance",
+            "needs": [
+              "prioritize-cloud-remediation"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "cloud/assurance/outcome/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "cloud/assurance/outcome/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "cloud/assurance/outcome/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "cloud-inventory-collector",
+            "cloud-posture-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "cloud-inventory",
+        "name": "Cloud inventory",
+        "schema": "schemas/cloud-inventory-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "cloud-posture",
+        "name": "Cloud posture",
+        "schema": "schemas/cloud-posture-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "cloud-assurance-outcome",
+        "name": "Cloud assurance outcome",
+        "schema": "schemas/cloud-assurance-outcome-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "cloud-assurance-dashboard",
+        "name": "Cloud Assurance outcome",
+        "accepts": [
+          "cloud/assurance/outcome/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Cloud Assurance outcome",
+          "summaryPath": "summary",
+          "rowsPath": "risks",
+          "columns": [
+            "severity",
+            "resource",
+            "why",
+            "recommendation"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Change Controls"
+  short_description: "Model Change Controls for Source Control."
+  default_prompt: "Use Model Change Controls with explicit provenance, confidence, and gaps."

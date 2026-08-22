@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Readiness Gaps"
+  short_description: "Assess Readiness Gaps for Compliance Assurance."
+  default_prompt: "Use Assess Readiness Gaps with explicit provenance, confidence, and gaps."

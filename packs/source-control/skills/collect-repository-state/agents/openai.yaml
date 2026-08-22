@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Repository State"
+  short_description: "Collect Repository State for Source Control."
+  default_prompt: "Use Collect Repository State with explicit provenance, confidence, and gaps."

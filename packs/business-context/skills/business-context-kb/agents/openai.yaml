@@ -1,0 +1,4 @@
+interface:
+  display_name: "Business Context Knowledge"
+  short_description: "Business Context Knowledge for Business Context."
+  default_prompt: "Use Business Context Knowledge with explicit provenance, confidence, and gaps."

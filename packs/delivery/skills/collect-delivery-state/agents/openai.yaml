@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Delivery State"
+  short_description: "Collect Delivery State for Delivery."
+  default_prompt: "Use Collect Delivery State with explicit provenance, confidence, and gaps."

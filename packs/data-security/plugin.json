@@ -1,0 +1,550 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.data-security",
+  "version": "0.1.0",
+  "name": "Data Security",
+  "description": "Metadata-first data discovery, separately approved bounded content classification, dataflow, obligation, and risk analysis.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0"
+  },
+  "permissions": {
+    "network": [
+      "aws-api",
+      "database-endpoint"
+    ],
+    "secrets": [
+      "data-source-credentials"
+    ],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "metadata",
+      "customer-content",
+      "regulated-data"
+    ],
+    "externalEffects": {
+      "reach": "customer-account",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "integrations": [
+      {
+        "id": "data-source",
+        "name": "Data source",
+        "description": "Register S3, database, SaaS, or path-backed data sources with separate metadata and content grants.",
+        "runtime": "declarative",
+        "auth": "custom",
+        "providesCapabilities": [
+          "data.source.connection"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "data-metadata-enumerator",
+        "name": "Data metadata enumerator",
+        "description": "Enumerate object, table, and field metadata without reading content.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "data.source.enumerate"
+        ],
+        "permissions": {
+          "network": [
+            "aws-api",
+            "database-endpoint"
+          ],
+          "secrets": [
+            "data-source-credentials"
+          ],
+          "filesystem": "none",
+          "dataAccess": [
+            "metadata"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "bounded-content-reader",
+        "name": "Bounded content reader",
+        "description": "Read only the approved bounded sample and record every content read.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "data.content.sample"
+        ],
+        "permissions": {
+          "network": [
+            "aws-api",
+            "database-endpoint"
+          ],
+          "secrets": [
+            "data-source-credentials"
+          ],
+          "filesystem": "workspace-write",
+          "dataAccess": [
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "customer-account",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        },
+        "requirements": {
+          "decisions": [
+            {
+              "id": "approve-content-read",
+              "reason": "Classification requires reading customer content rather than metadata alone."
+            }
+          ]
+        }
+      },
+      {
+        "id": "data-classifier",
+        "name": "Data classifier",
+        "description": "Apply versioned, redacting detector packs to approved samples.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "data.content.classify"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "customer-content",
+            "regulated-data"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-data-metadata",
+        "name": "Collect Data Metadata",
+        "description": "Enumerate source metadata first and distinguish connected, denied, failed, and looked-found-none states.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-data-metadata/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "data/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "data.collect"
+        ]
+      },
+      {
+        "id": "normalize-data-catalog",
+        "name": "Normalize Data Catalog",
+        "description": "Normalize sources, objects, tables, fields, owners, content identities, and collection coverage.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-data-catalog/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "data/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "data/catalog/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "data.normalize"
+        ]
+      },
+      {
+        "id": "data-classification-kb",
+        "name": "Data Classification Knowledge",
+        "description": "Apply versioned sensitive-data, credential, privacy, and regulatory detector knowledge with redacted evidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/data-classification-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "data.knowledge"
+        ]
+      },
+      {
+        "id": "model-data-flows",
+        "name": "Model Data Flows",
+        "description": "Model classified data movement, identity, storage, applications, processors, and trust boundaries.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-data-flows/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "data/catalog/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "data/flow/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "data.model"
+        ]
+      },
+      {
+        "id": "assess-data-risk",
+        "name": "Assess Data Risk",
+        "description": "Assess exposure, obligation, scope, confidence, unknowns, and the safest next evidence or remediation action.",
+        "runtime": "declarative",
+        "entrypoint": "skills/assess-data-risk/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "data/flow/model/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "data/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "data.assess"
+        ]
+      },
+      {
+        "id": "package-data-assurance",
+        "name": "Package Data Assurance",
+        "description": "Package catalog, classifications, flows, risks, read audit, gaps, and recommendations.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-data-assurance/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "data/risk/register/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "data/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "data.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "data-source-collector",
+        "name": "Data Source Collector",
+        "runtime": "machine",
+        "mission": "Maintain a metadata-first inventory and an attributable audit of approved content reads.",
+        "ownsOutcomes": [
+          "data/risk/register/v1"
+        ],
+        "skills": [
+          "collect-data-metadata",
+          "normalize-data-catalog"
+        ],
+        "providesCapabilities": [
+          "data.collect",
+          "data.normalize"
+        ],
+        "produces": [
+          "data/risk/register/v1"
+        ]
+      },
+      {
+        "id": "sensitive-data-analyst",
+        "name": "Sensitive Data Analyst",
+        "runtime": "machine",
+        "mission": "Classify sensitive data honestly and explain regulatory, control, and business implications.",
+        "ownsOutcomes": [
+          "data/risk/register/v1"
+        ],
+        "skills": [
+          "data-classification-kb",
+          "assess-data-risk"
+        ],
+        "providesCapabilities": [
+          "data.classify",
+          "data.assess"
+        ],
+        "produces": [
+          "data/risk/register/v1"
+        ]
+      },
+      {
+        "id": "data-flow-analyst",
+        "name": "Data Flow Analyst",
+        "runtime": "machine",
+        "mission": "Explain where sensitive data moves, who can reach it, and where evidence is incomplete.",
+        "ownsOutcomes": [
+          "data/risk/register/v1"
+        ],
+        "skills": [
+          "model-data-flows",
+          "package-data-assurance"
+        ],
+        "providesCapabilities": [
+          "data.model",
+          "data.package"
+        ],
+        "produces": [
+          "data/risk/register/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "understand-sensitive-data",
+        "name": "Understand sensitive data",
+        "asks": [
+          "Where is sensitive data, how does it move, what is exposed, and what must we decide or fix?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "data/risk/register/v1"
+        ],
+        "defaultWorkflow": "data-security-workflow",
+        "recommendedAgents": [
+          "data-source-collector",
+          "sensitive-data-analyst",
+          "data-flow-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "data-security-workflow",
+        "name": "Data Security workflow",
+        "description": "Where is sensitive data, how does it move, what is exposed, and what must we decide or fix?",
+        "steps": [
+          {
+            "id": "collect-data-metadata",
+            "uses": "collect-data-metadata",
+            "produces": [
+              {
+                "type": "data/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-data-catalog",
+            "uses": "normalize-data-catalog",
+            "needs": [
+              "collect-data-metadata"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "data/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "data/catalog/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "data-classification-kb",
+            "uses": "data-classification-kb",
+            "needs": [
+              "normalize-data-catalog"
+            ]
+          },
+          {
+            "id": "model-data-flows",
+            "uses": "model-data-flows",
+            "needs": [
+              "data-classification-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "data/catalog/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "data/flow/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "assess-data-risk",
+            "uses": "assess-data-risk",
+            "needs": [
+              "model-data-flows"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "data/flow/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "data/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-data-assurance",
+            "uses": "package-data-assurance",
+            "needs": [
+              "assess-data-risk"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "data/risk/register/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "data/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "data/risk/register/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "data-source-collector",
+            "sensitive-data-analyst",
+            "data-flow-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "data-catalog",
+        "name": "Data catalog",
+        "schema": "schemas/data-catalog-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "data-flow-model",
+        "name": "Data flow model",
+        "schema": "schemas/data-flow-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "data-risk-register",
+        "name": "Data risk register",
+        "schema": "schemas/data-risk-register-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "data-security-dashboard",
+        "name": "Data Security outcome",
+        "accepts": [
+          "data/risk/register/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Data Security outcome",
+          "summaryPath": "summary",
+          "rowsPath": "risks",
+          "columns": [
+            "severity",
+            "source",
+            "dataClass",
+            "recommendation"
+          ]
+        }
+      }
+    ]
+  }
+}

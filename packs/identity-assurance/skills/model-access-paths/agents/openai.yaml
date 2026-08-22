@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Access Paths"
+  short_description: "Model Access Paths for Identity Assurance."
+  default_prompt: "Use Model Access Paths with explicit provenance, confidence, and gaps."

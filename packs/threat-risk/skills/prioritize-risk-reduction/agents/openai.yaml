@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prioritize Risk Reduction"
+  short_description: "Prioritize Risk Reduction for Threat and Risk."
+  default_prompt: "Use Prioritize Risk Reduction with explicit provenance, confidence, and gaps."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Control Evidence"
+  short_description: "Collect Control Evidence for Compliance Assurance."
+  default_prompt: "Use Collect Control Evidence with explicit provenance, confidence, and gaps."

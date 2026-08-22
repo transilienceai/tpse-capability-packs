@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package Data Assurance"
+  short_description: "Package Data Assurance for Data Security."
+  default_prompt: "Use Package Data Assurance with explicit provenance, confidence, and gaps."

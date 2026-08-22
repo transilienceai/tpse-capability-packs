@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Data Catalog"
+  short_description: "Normalize Data Catalog for Data Security."
+  default_prompt: "Use Normalize Data Catalog with explicit provenance, confidence, and gaps."

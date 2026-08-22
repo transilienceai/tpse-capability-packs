@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Change Evidence"
+  short_description: "Normalize Change Evidence for Source Control."
+  default_prompt: "Use Normalize Change Evidence with explicit provenance, confidence, and gaps."

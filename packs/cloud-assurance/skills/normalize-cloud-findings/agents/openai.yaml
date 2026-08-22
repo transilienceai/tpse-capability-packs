@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize Cloud Findings"
+  short_description: "Normalize Cloud Findings for Cloud Assurance."
+  default_prompt: "Use Normalize Cloud Findings with explicit provenance, confidence, and gaps."

@@ -1,0 +1,544 @@
+{
+  "apiVersion": "transilience.ai/plugin/v1",
+  "id": "transilience.code-assurance",
+  "version": "0.1.0",
+  "name": "Code Assurance",
+  "description": "Commit-scoped SAST, secret detection, SCA, SBOM, license, dataflow, risk, and verification capabilities.",
+  "requires": {
+    "core": ">=0.1.0 <0.2.0",
+    "plugins": {
+      "transilience.source-control": "^0.1.0"
+    }
+  },
+  "permissions": {
+    "network": [
+      "api.osv.dev"
+    ],
+    "secrets": [],
+    "filesystem": "workspace-write",
+    "dataAccess": [
+      "source-code"
+    ],
+    "externalEffects": {
+      "reach": "internal",
+      "changes": false,
+      "reversible": true,
+      "attributed": true
+    }
+  },
+  "contributes": {
+    "tools": [
+      {
+        "id": "sast-runner",
+        "name": "SAST runner",
+        "description": "Run versioned static-analysis and secret rules against an exact repository snapshot.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "code.sast.scan",
+          "code.secrets.scan"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "sbom-generator",
+        "name": "SBOM generator",
+        "description": "Generate CycloneDX and SPDX component inventories from supported dependency manifests.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "code.sbom.generate"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "sca-resolver",
+        "name": "SCA advisory resolver",
+        "description": "Resolve dependency advisories, CVSS, fixed versions, licenses, and direct/transitive paths.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "code.sca.resolve"
+        ],
+        "permissions": {
+          "network": [
+            "api.osv.dev"
+          ],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      },
+      {
+        "id": "code-dataflow-engine",
+        "name": "Code dataflow engine",
+        "description": "Build language-aware dataflow, taint, dependency, and trust-boundary graphs.",
+        "runtime": "declarative",
+        "providesCapabilities": [
+          "code.dataflow.build"
+        ],
+        "permissions": {
+          "network": [],
+          "secrets": [],
+          "filesystem": "workspace-read",
+          "dataAccess": [
+            "source-code"
+          ],
+          "externalEffects": {
+            "reach": "internal",
+            "changes": false,
+            "reversible": true,
+            "attributed": true
+          }
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "collect-code-evidence",
+        "name": "Collect Code Evidence",
+        "description": "Collect commit-scoped files, manifests, settings, scanner diagnostics, and coverage gaps.",
+        "runtime": "declarative",
+        "entrypoint": "skills/collect-code-evidence/SKILL.md",
+        "role": "collect",
+        "accepts": [],
+        "produces": [
+          {
+            "type": "code/source/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "code.collect"
+        ]
+      },
+      {
+        "id": "normalize-code-inventory",
+        "name": "Normalize Code Inventory",
+        "description": "Normalize languages, files, dependencies, findings, confidence, and stable fingerprints.",
+        "runtime": "declarative",
+        "entrypoint": "skills/normalize-code-inventory/SKILL.md",
+        "role": "normalize",
+        "accepts": [
+          {
+            "type": "code/source/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "code/source/inventory/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "code.normalize"
+        ]
+      },
+      {
+        "id": "code-rule-kb",
+        "name": "Code Rule Knowledge",
+        "description": "Apply versioned SAST, secret, license, and vulnerability-advisory knowledge without inventing a passing result when a lookup fails.",
+        "runtime": "declarative",
+        "entrypoint": "skills/code-rule-kb/SKILL.md",
+        "role": "know",
+        "accepts": [],
+        "produces": [],
+        "providesCapabilities": [
+          "code.knowledge"
+        ]
+      },
+      {
+        "id": "model-code-risk",
+        "name": "Model Code Risk",
+        "description": "Build dataflow, dependency, trust-boundary, and source-to-sink models with language-tier confidence.",
+        "runtime": "declarative",
+        "entrypoint": "skills/model-code-risk/SKILL.md",
+        "role": "model",
+        "accepts": [
+          {
+            "type": "code/source/inventory/v1",
+            "schemaVersion": "1",
+            "freshness": "same-run",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "code/assurance/model/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "code.model"
+        ]
+      },
+      {
+        "id": "prioritize-code-remediation",
+        "name": "Prioritize Code Remediation",
+        "description": "Rank SAST, SCA, secret, and license work by exploitability, business consequence, effort, and verification path.",
+        "runtime": "declarative",
+        "entrypoint": "skills/prioritize-code-remediation/SKILL.md",
+        "role": "decide",
+        "accepts": [
+          {
+            "type": "code/assurance/model/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "code/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "code.assess"
+        ]
+      },
+      {
+        "id": "package-code-assurance",
+        "name": "Package Code Assurance",
+        "description": "Package SAST, SCA, SBOM, dataflow, risk, coverage, and remediation into traceable outcomes.",
+        "runtime": "declarative",
+        "entrypoint": "skills/package-code-assurance/SKILL.md",
+        "role": "package",
+        "accepts": [
+          {
+            "type": "code/risk/register/v1",
+            "schemaVersion": "1",
+            "freshness": "latest",
+            "optional": false
+          }
+        ],
+        "produces": [
+          {
+            "type": "code/risk/register/v1",
+            "schemaVersion": "1"
+          }
+        ],
+        "providesCapabilities": [
+          "code.package"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "code-collector",
+        "name": "Code Collector",
+        "runtime": "machine",
+        "mission": "Maintain commit-scoped source and dependency evidence without changing repositories.",
+        "ownsOutcomes": [
+          "code/risk/register/v1"
+        ],
+        "skills": [
+          "collect-code-evidence",
+          "normalize-code-inventory"
+        ],
+        "providesCapabilities": [
+          "code.collect",
+          "code.normalize"
+        ],
+        "produces": [
+          "code/risk/register/v1"
+        ]
+      },
+      {
+        "id": "code-assurance-analyst",
+        "name": "Code Assurance Analyst",
+        "runtime": "machine",
+        "mission": "Explain exploitable source and dataflow risk with honest language-tier coverage.",
+        "ownsOutcomes": [
+          "code/risk/register/v1"
+        ],
+        "skills": [
+          "code-rule-kb",
+          "model-code-risk",
+          "prioritize-code-remediation"
+        ],
+        "providesCapabilities": [
+          "code.model",
+          "code.assess"
+        ],
+        "produces": [
+          "code/risk/register/v1"
+        ]
+      },
+      {
+        "id": "software-supply-chain-analyst",
+        "name": "Software Supply Chain Analyst",
+        "runtime": "machine",
+        "mission": "Own SBOM, SCA, license, dependency-path, and fixed-version outcomes.",
+        "ownsOutcomes": [
+          "code/risk/register/v1"
+        ],
+        "skills": [
+          "code-rule-kb",
+          "prioritize-code-remediation",
+          "package-code-assurance"
+        ],
+        "providesCapabilities": [
+          "code.supply-chain",
+          "code.package"
+        ],
+        "produces": [
+          "code/risk/register/v1"
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "assess-software-assurance",
+        "name": "Assess software assurance",
+        "asks": [
+          "What source, dependency, secret, and software-supply-chain risks matter, and what should we fix first?"
+        ],
+        "inputs": [
+          "scope",
+          "deadline"
+        ],
+        "measures": [
+          {
+            "id": "open",
+            "label": "Open",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown",
+            "unit": "items",
+            "direction": "decrease"
+          },
+          {
+            "id": "verified",
+            "label": "Verified",
+            "unit": "items",
+            "direction": "increase"
+          }
+        ],
+        "outcomeTypes": [
+          "code/risk/register/v1"
+        ],
+        "defaultWorkflow": "code-assurance-workflow",
+        "recommendedAgents": [
+          "code-collector",
+          "code-assurance-analyst",
+          "software-supply-chain-analyst"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "code-assurance-workflow",
+        "name": "Code Assurance workflow",
+        "description": "What source, dependency, secret, and software-supply-chain risks matter, and what should we fix first?",
+        "steps": [
+          {
+            "id": "collect-code-evidence",
+            "uses": "collect-code-evidence",
+            "produces": [
+              {
+                "type": "code/source/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "normalize-code-inventory",
+            "uses": "normalize-code-inventory",
+            "needs": [
+              "collect-code-evidence"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "code/source/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "code/source/inventory/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "code-rule-kb",
+            "uses": "code-rule-kb",
+            "needs": [
+              "normalize-code-inventory"
+            ]
+          },
+          {
+            "id": "model-code-risk",
+            "uses": "model-code-risk",
+            "needs": [
+              "code-rule-kb"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "code/source/inventory/v1",
+                  "schemaVersion": "1",
+                  "freshness": "same-run",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "code/assurance/model/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "prioritize-code-remediation",
+            "uses": "prioritize-code-remediation",
+            "needs": [
+              "model-code-risk"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "code/assurance/model/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "code/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          },
+          {
+            "id": "package-code-assurance",
+            "uses": "package-code-assurance",
+            "needs": [
+              "prioritize-code-remediation"
+            ],
+            "requirements": {
+              "artifacts": [
+                {
+                  "type": "code/risk/register/v1",
+                  "schemaVersion": "1",
+                  "freshness": "latest",
+                  "optional": false
+                }
+              ]
+            },
+            "produces": [
+              {
+                "type": "code/risk/register/v1",
+                "schemaVersion": "1"
+              }
+            ]
+          }
+        ],
+        "outcomes": [
+          "code/risk/register/v1"
+        ],
+        "metadata": {
+          "phases": [
+            "collect",
+            "normalize",
+            "know",
+            "model",
+            "decide",
+            "package"
+          ],
+          "agentIds": [
+            "code-collector",
+            "code-assurance-analyst",
+            "software-supply-chain-analyst"
+          ]
+        }
+      }
+    ],
+    "artifactTypes": [
+      {
+        "id": "code-source-inventory",
+        "name": "Source inventory",
+        "schema": "schemas/code-source-inventory-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "code-assurance-model",
+        "name": "Code assurance model",
+        "schema": "schemas/code-assurance-model-v1.json",
+        "schemaVersion": "1"
+      },
+      {
+        "id": "code-risk-register",
+        "name": "Code risk register",
+        "schema": "schemas/code-risk-register-v1.json",
+        "schemaVersion": "1"
+      }
+    ],
+    "views": [
+      {
+        "id": "code-assurance-dashboard",
+        "name": "Code Assurance outcome",
+        "accepts": [
+          "code/risk/register/v1"
+        ],
+        "renderer": "findings",
+        "options": {
+          "title": "Code Assurance outcome",
+          "summaryPath": "summary",
+          "rowsPath": "risks",
+          "columns": [
+            "severity",
+            "component",
+            "why",
+            "recommendation"
+          ]
+        }
+      }
+    ]
+  }
+}

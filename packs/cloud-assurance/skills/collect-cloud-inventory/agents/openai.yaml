@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect Cloud Inventory"
+  short_description: "Collect Cloud Inventory for Cloud Assurance."
+  default_prompt: "Use Collect Cloud Inventory with explicit provenance, confidence, and gaps."
