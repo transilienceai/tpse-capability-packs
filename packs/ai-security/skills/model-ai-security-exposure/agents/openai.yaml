@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model AI Security Exposure"
+  short_description: "Model AI Security Exposure for AI Security."
+  default_prompt: "Use Model AI Security Exposure with explicit provenance, confidence, and gaps."

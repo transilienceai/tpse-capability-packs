@@ -11,6 +11,96 @@
   },
   "packs": [
     {
+      "id": "transilience.ai-security",
+      "name": "AI Security",
+      "description": "Provider-neutral, evidence-led AI inventory, posture, attack-path, runtime, and software-supply-chain assurance adapted from Denali's public security contracts.",
+      "version": "0.1.0",
+      "status": "incubating",
+      "path": "packs/ai-security",
+      "source": "https://github.com/transilienceai/tpse-capability-packs",
+      "digest": "sha256:7bf531fc7db9aeb66e1d1251953e251ec6d149f549e90ef4cc73f5eabb59d6a0",
+      "requires": {
+        "core": ">=0.1.0 <0.2.0"
+      },
+      "questions": [
+        "What AI applications, agents, models, MCP servers, tools, guardrails, datastores, workloads, identities, code, and dependencies exist, and what coverage is missing?",
+        "Which AI configurations, permissions, guardrail, logging, confirmation, governance, and exposure controls are weak or unverified?",
+        "Which evidence-backed identity-to-agent-to-tool-to-data and code-to-cloud paths create material AI security consequences?",
+        "What AI activity and deterministic detections occurred, what remains unresolved, and what is outside telemetry coverage?",
+        "Which AI frameworks, models, MCP servers, tools, packages, and deployment artifacts create provenance or vulnerability risk?"
+      ],
+      "capabilities": [
+        "ai-security.assess",
+        "ai-security.cloud.connection",
+        "ai-security.collect",
+        "ai-security.control-plane.read",
+        "ai-security.correlate",
+        "ai-security.detect",
+        "ai-security.evidence.import",
+        "ai-security.identity.connection",
+        "ai-security.knowledge",
+        "ai-security.mcp.connection",
+        "ai-security.mcp.observe",
+        "ai-security.model",
+        "ai-security.normalize",
+        "ai-security.package",
+        "ai-security.repository.connection",
+        "ai-security.repository.inspect",
+        "ai-security.runtime.read"
+      ],
+      "agents": [
+        "ai-evidence-curator",
+        "ai-security-analyst"
+      ],
+      "defaultWorkflows": [
+        "ai-security-workflow",
+        "ai-security-workflow",
+        "ai-security-workflow",
+        "ai-security-workflow",
+        "ai-security-workflow"
+      ],
+      "acceptedArtifactTypes": [
+        "ai/security/evidence/ledger/v1",
+        "ai/security/exposure/model/v1",
+        "ai/security/inventory/v1",
+        "ai/security/outcome/v1"
+      ],
+      "producedArtifactTypes": [
+        "ai/security/evidence/ledger/v1",
+        "ai/security/exposure/model/v1",
+        "ai/security/inventory/v1",
+        "ai/security/outcome/v1"
+      ],
+      "permissions": {
+        "network": [
+          "aws-api",
+          "azure-api",
+          "gcp-api",
+          "microsoft-graph",
+          "github.com",
+          "approved-mcp-endpoint"
+        ],
+        "secrets": [
+          "cloud-session-credentials",
+          "identity-audit-credentials",
+          "source-control-oauth",
+          "mcp-connection-credentials"
+        ],
+        "filesystem": "workspace-write",
+        "dataAccess": [
+          "metadata",
+          "source-code",
+          "customer-content"
+        ],
+        "externalEffects": {
+          "reach": "customer-account",
+          "changes": false,
+          "reversible": true,
+          "attributed": true
+        }
+      }
+    },
+    {
       "id": "transilience.business-context",
       "name": "Business Context",
       "description": "Evidence-linked organization, application, owner, vendor, policy, objective, and customer-confirmed business context.",

@@ -17,5 +17,5 @@ test("all artifact schemas compile and require evidence integrity fields", async
       assert.equal(validate({ summary: "Untraceable", items: [], gaps: [] }), false);
     }
   }
-  assert.equal(schemaCount, 30);
+  assert.equal(schemaCount, 34);
 });

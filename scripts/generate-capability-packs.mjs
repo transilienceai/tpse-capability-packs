@@ -37,6 +37,15 @@ const tool = (id, name, description, capabilities, permissions, requirements = u
   ...(permissions ? { permissions } : {}),
   ...(requirements ? { requirements } : {}),
 });
+const recordArray = (required, properties) => ({
+  type: "array",
+  items: {
+    type: "object",
+    required,
+    properties,
+    additionalProperties: true,
+  },
+});
 
 const commonProperties = {
   summary: { type: "string" },
@@ -109,6 +118,183 @@ const packs = [
     ],
     goal: { id: "assess-software-assurance", name: "Assess software assurance", question: "What source, dependency, secret, and software-supply-chain risks matter, and what should we fix first?" },
     view: { renderer: "findings", rowsPath: "risks", columns: ["severity", "component", "why", "recommendation"] },
+  },
+  {
+    dir: "ai-security",
+    id: "transilience.ai-security",
+    name: "AI Security",
+    article: "an",
+    description: "Provider-neutral, evidence-led AI inventory, posture, attack-path, runtime, and software-supply-chain assurance adapted from Denali's public security contracts.",
+    permissions: permission({
+      network: ["aws-api", "azure-api", "gcp-api", "microsoft-graph", "github.com", "approved-mcp-endpoint"],
+      secrets: ["cloud-session-credentials", "identity-audit-credentials", "source-control-oauth", "mcp-connection-credentials"],
+      filesystem: "workspace-write",
+      dataAccess: ["metadata", "source-code", "customer-content"],
+      externalEffects: effects("customer-account"),
+    }),
+    integrations: [
+      { id: "ai-cloud-account", name: "AI cloud account", description: "Connect selected AWS, Azure, or GCP scopes with short-lived, read-only credentials for AI control-plane and bounded audit metadata.", runtime: "declarative", auth: "short-lived-credentials", providesCapabilities: ["ai-security.cloud.connection"] },
+      { id: "ai-source-control-account", name: "AI source repository", description: "Connect selected repositories through provider consent; source content remains a separately approved read.", runtime: "declarative", auth: "oauth2", providesCapabilities: ["ai-security.repository.connection"] },
+      { id: "ai-identity-activity-source", name: "AI identity activity", description: "Connect a selected identity audit source for AI application inventory, consent, and sign-in metadata.", runtime: "declarative", auth: "oauth2", providesCapabilities: ["ai-security.identity.connection"] },
+      { id: "ai-mcp-endpoint", name: "AI MCP endpoint", description: "Register an approved MCP endpoint for metadata-only protocol observation.", runtime: "declarative", auth: "custom", providesCapabilities: ["ai-security.mcp.connection"] },
+    ],
+    tools: [
+      tool("ai-control-plane-reader", "AI control-plane reader", "Collect bounded AI resource, relationship, configuration, governance, identity, and runtime-audit metadata from approved cloud and identity scopes.", ["ai-security.control-plane.read", "ai-security.runtime.read"], permission({ network: ["aws-api", "azure-api", "gcp-api", "microsoft-graph"], secrets: ["cloud-session-credentials", "identity-audit-credentials"], filesystem: "workspace-write", dataAccess: ["metadata"], externalEffects: effects("customer-account") })),
+      tool("ai-repository-inspector", "AI repository inspector", "Inspect one exact repository revision for AI frameworks, providers, models, MCP declarations, deployment identifiers, guardrail use, and dependency manifests without executing repository code.", ["ai-security.repository.inspect"], permission({ network: ["github.com"], secrets: ["source-control-oauth"], filesystem: "workspace-write", dataAccess: ["source-code"], externalEffects: effects("customer-account") }), { decisions: [{ id: "read-ai-source-code", reason: "AI discovery may require reading proprietary source at an exact approved revision." }] }),
+      tool("ai-mcp-observer", "AI MCP metadata observer", "Call only MCP initialize and tools/list against one approved HTTP endpoint; never invoke a discovered tool.", ["ai-security.mcp.observe"], permission({ network: ["approved-mcp-endpoint"], secrets: ["mcp-connection-credentials"], filesystem: "workspace-write", dataAccess: ["metadata"], externalEffects: effects("customer-account") }), { decisions: [{ id: "observe-ai-mcp-endpoint", reason: "The approved endpoint will receive a bounded protocol initialization and tool-list request." }] }),
+      tool("ai-evidence-importer", "AI evidence importer", "Import bounded OCSF findings, provider-neutral activity, Syft SBOM, and Grype vulnerability evidence while discarding arbitrary source payloads.", ["ai-security.evidence.import"], permission({ filesystem: "workspace-read", dataAccess: ["metadata", "customer-content"] })),
+      tool("ai-security-correlator", "AI security correlator", "Evaluate deterministic control, runtime, software-supply-chain, and capability-path rules over normalized evidence without changing external systems.", ["ai-security.correlate", "ai-security.detect"], permission({ filesystem: "workspace-read", dataAccess: ["metadata"] })),
+    ],
+    artifacts: [
+      artifact("ai-security-evidence-ledger", "AI security evidence ledger", {
+        ...commonProperties,
+        observations: recordArray(["id", "source", "plane", "scope", "collectedAt", "locator", "digest", "payloadClass"], {
+          id: { type: "string" },
+          source: { type: "string" },
+          plane: { type: "string" },
+          scope: { type: "object" },
+          collectedAt: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T" },
+          locator: { type: "string" },
+          digest: { type: "string", pattern: "^sha256:" },
+          payloadClass: { enum: ["inventory", "configuration_finding", "runtime_activity", "software_component", "vulnerability", "coverage"] },
+        }),
+        imports: recordArray(["source", "format", "digest", "state"], {
+          source: { type: "string" },
+          format: { enum: ["ocsf", "activity_json", "syft_json", "grype_json", "provider_native"] },
+          digest: { type: "string", pattern: "^sha256:" },
+          state: { enum: ["complete", "partial", "failed", "not_supported", "unknown"] },
+        }),
+        coverage: recordArray(["source", "plane", "scope", "state"], {
+          source: { type: "string" },
+          plane: { type: "string" },
+          scope: { type: "object" },
+          state: { enum: ["complete", "partial", "failed", "not_supported", "unknown"] },
+        }),
+      }),
+      artifact("ai-security-inventory", "AI security inventory", {
+        ...commonProperties,
+        assets: recordArray(["id", "kind", "lifecycle", "governance", "assertion", "confidence", "evidenceRefs"], {
+          id: { type: "string" },
+          kind: { enum: ["ai_application", "ai_agent", "ai_model", "ai_model_artifact", "mcp_server", "ai_tool", "ai_guardrail", "ai_pipeline", "ai_datastore", "ai_workload", "ai_framework", "code_repository", "cloud_resource", "identity", "application_endpoint", "software_component"] },
+          lifecycle: { enum: ["active", "withdrawn", "unknown"] },
+          governance: { enum: ["approved", "unreviewed", "unwanted"] },
+          assertion: { enum: ["declared", "inferred", "observed", "externally_verified"] },
+          confidence: { type: "number", minimum: 0, maximum: 1 },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+        }),
+        relationships: recordArray(["id", "kind", "sourceId", "targetId", "category", "assertion", "confidence", "evidenceRefs"], {
+          id: { type: "string" },
+          kind: { enum: ["can_invoke", "can_read", "can_write", "runs_as", "reaches", "influences", "uses", "hosted_on", "defined_in", "deployed_by", "protected_by", "trains_on", "connects_to", "exposes", "contains_component", "depends_on"] },
+          sourceId: { type: "string" },
+          targetId: { type: "string" },
+          category: { enum: ["capability", "influence", "topology"] },
+          assertion: { enum: ["declared", "inferred", "observed", "externally_verified"] },
+          confidence: { type: "number", minimum: 0, maximum: 1 },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+        }),
+        coverage: recordArray(["source", "plane", "scope", "state", "authorizesWithdrawal"], {
+          source: { type: "string" },
+          plane: { type: "string" },
+          scope: { type: "object" },
+          state: { enum: ["complete", "partial", "failed", "not_supported", "unknown"] },
+          authorizesWithdrawal: { type: "boolean" },
+        }),
+        configurationFindings: { type: "array", items: { type: "object" } },
+        runtimeActivity: { type: "array", items: { type: "object" } },
+        softwareComponents: { type: "array", items: { type: "object" } },
+        vulnerabilities: { type: "array", items: { type: "object" } },
+      }),
+      artifact("ai-security-exposure-model", "AI security exposure model", {
+        ...commonProperties,
+        findings: recordArray(["id", "severity", "assetIds", "evidenceRefs", "coverageState"], {
+          id: { type: "string" },
+          severity: { enum: ["critical", "high", "medium", "low", "informational"] },
+          assetIds: { type: "array", items: { type: "string" } },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+          coverageState: { enum: ["complete", "partial", "failed", "not_supported", "unknown"] },
+        }),
+        attackPaths: recordArray(["id", "nodeIds", "relationshipIds", "confidence", "evidenceRefs"], {
+          id: { type: "string" },
+          nodeIds: { type: "array", items: { type: "string" }, minItems: 2 },
+          relationshipIds: { type: "array", items: { type: "string" }, minItems: 1 },
+          confidence: { type: "number", minimum: 0, maximum: 1 },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+        }),
+        activity: recordArray(["id", "observedAt", "category", "outcome", "evidenceRefs"], {
+          id: { type: "string" },
+          observedAt: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T" },
+          category: { type: "string" },
+          actor: { type: "string" },
+          outcome: { enum: ["success", "failure", "unknown"] },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+        }),
+        detections: recordArray(["id", "ruleId", "fingerprint", "severity", "evidenceRefs", "coverageState"], {
+          id: { type: "string" },
+          ruleId: { type: "string" },
+          fingerprint: { type: "string" },
+          severity: { enum: ["critical", "high", "medium", "low", "informational"] },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+          coverageState: { enum: ["complete", "partial", "failed", "not_supported", "unknown"] },
+        }),
+        vulnerabilities: { type: "array", items: { type: "object" } },
+      }),
+      artifact("ai-security-outcome", "AI security outcome", {
+        ...commonProperties,
+        jobProfile: { enum: ["inventory", "posture", "attack-paths", "runtime", "supply-chain"] },
+        risks: recordArray(["id", "severity", "why", "confidence", "evidenceRefs"], {
+          id: { type: "string" },
+          system: { type: "string" },
+          severity: { enum: ["critical", "high", "medium", "low", "informational"] },
+          why: { type: "string" },
+          confidence: { type: "number", minimum: 0, maximum: 1 },
+          evidenceRefs: { type: "array", items: { type: "string" } },
+        }),
+        recommendations: recordArray(["id", "action", "priority", "verification"], {
+          id: { type: "string" },
+          action: { type: "string" },
+          priority: { type: "integer", minimum: 1 },
+          verification: { type: "string" },
+        }),
+        decisionsNeeded: { type: "array", items: { type: "object" } },
+        conclusions: { type: "array", items: { type: "object" } },
+        coverageSummary: { type: "object" },
+      }),
+    ],
+    stageArtifacts: {
+      collect: "ai-security-evidence-ledger",
+      normalize: "ai-security-inventory",
+      model: "ai-security-exposure-model",
+      decide: "ai-security-outcome",
+      package: "ai-security-outcome",
+    },
+    skills: [
+      skill("collect-ai-security-evidence", "Collect AI Security Evidence", "collect", "Collect bounded AI control-plane, repository, identity, MCP metadata, runtime, finding, SBOM, and vulnerability evidence with independent coverage by source and plane.", "ai-security.collect"),
+      skill("normalize-ai-security-inventory", "Normalize AI Security Inventory", "normalize", "Normalize provider-specific assets, assertions, relationships, evidence, governance, lifecycle, activity, findings, and coverage into stable provider-neutral contracts.", "ai-security.normalize"),
+      skill("ai-security-control-kb", "AI Security Control Knowledge", "know", "Apply versioned AI asset, relationship, control, OWASP LLM, MITRE ATLAS, runtime-rule, and software-supply-chain knowledge without turning taxonomy into observed fact.", "ai-security.knowledge"),
+      skill("model-ai-security-exposure", "Model AI Security Exposure", "model", "Build only evidence-backed code-to-cloud, identity-to-agent-to-tool-to-data, guardrail, runtime, and dependency paths from exact identifiers.", "ai-security.model"),
+      skill("prioritize-ai-security-risk", "Prioritize AI Security Risk", "decide", "Separate inventory, findings, activity, detections, and correlated consequences; rank the few actions that remove the most evidenced AI risk.", "ai-security.assess"),
+      skill("package-ai-security-outcome", "Package AI Security Outcome", "package", "Package the selected AI security job as a concise inventory, posture, path, runtime, or supply-chain outcome with coverage, evidence, decisions, and verification.", "ai-security.package"),
+    ],
+    agents: [
+      { id: "ai-evidence-curator", name: "AI Evidence Curator", mission: "Own bounded collection, normalization, stable identity, provenance, and coverage across AI code, cloud, identity, MCP, runtime, and imported evidence.", skills: ["collect-ai-security-evidence", "normalize-ai-security-inventory"], capabilities: ["ai-security.collect", "ai-security.normalize"], owns: ["ai-security-inventory"], produces: ["ai-security-evidence-ledger", "ai-security-inventory"] },
+      { id: "ai-security-analyst", name: "AI Security Analyst", mission: "Own AI control knowledge, evidence-led exposure paths, deterministic detections, risk decisions, and audience-safe outcomes.", skills: ["ai-security-control-kb", "model-ai-security-exposure", "prioritize-ai-security-risk", "package-ai-security-outcome"], capabilities: ["ai-security.model", "ai-security.assess", "ai-security.package"], owns: ["ai-security-outcome"], produces: ["ai-security-exposure-model", "ai-security-outcome"] },
+    ],
+    goals: [
+      { id: "inventory-ai-estate", name: "Inventory the AI estate", question: "What AI applications, agents, models, MCP servers, tools, guardrails, datastores, workloads, identities, code, and dependencies exist, and what coverage is missing?" },
+      { id: "assess-ai-posture", name: "Assess AI security posture", question: "Which AI configurations, permissions, guardrail, logging, confirmation, governance, and exposure controls are weak or unverified?" },
+      { id: "trace-ai-attack-paths", name: "Trace AI attack paths", question: "Which evidence-backed identity-to-agent-to-tool-to-data and code-to-cloud paths create material AI security consequences?" },
+      { id: "monitor-ai-runtime", name: "Monitor AI runtime", question: "What AI activity and deterministic detections occurred, what remains unresolved, and what is outside telemetry coverage?" },
+      { id: "review-ai-supply-chain", name: "Review the AI supply chain", question: "Which AI frameworks, models, MCP servers, tools, packages, and deployment artifacts create provenance or vulnerability risk?" },
+    ],
+    integrityRules: [
+      "Keep inventory assertions, configuration findings, runtime activity, deterministic detections, and correlated risks as separate evidence classes.",
+      "Create assets and relationships only from exact, independently observed identifiers; names, shared models, descriptions, and visual proximity are not joins.",
+      "Only complete positive coverage for the same source, plane, and scope may authorize withdrawal or a clean result.",
+      "Partial, failed, unsupported, or unknown coverage never becomes a passing or empty result.",
+      "Retain bounded metadata and hashes by default; exclude prompts, responses, secret values, source snippets, arbitrary OCSF payloads, and model data-plane content.",
+      "Limit live MCP observation to initialize and tools/list; discovering a tool never proves that it was invoked.",
+    ],
+    view: { renderer: "findings", rowsPath: "risks", columns: ["severity", "system", "why", "confidence"] },
   },
   {
     dir: "data-security", id: "transilience.data-security", name: "Data Security",
@@ -367,26 +553,48 @@ function artifactProduction(item) {
 }
 
 function buildManifest(pack) {
-  const [inventory, model, outcome] = pack.artifacts;
+  const [defaultInventory, defaultModel, defaultOutcome] = pack.artifacts;
+  const artifactById = new Map(pack.artifacts.map((item) => [item.id, item]));
+  const stageArtifact = (stage, fallback) => {
+    const id = pack.stageArtifacts?.[stage];
+    const selected = id ? artifactById.get(id) : fallback;
+    if (!selected) throw new Error(`${pack.id} references unknown ${stage} artifact ${id}`);
+    return selected;
+  };
+  const collectOutput = stageArtifact("collect", defaultInventory);
+  const normalizeOutput = stageArtifact("normalize", defaultInventory);
+  const modelOutput = stageArtifact("model", defaultModel);
+  const outcome = stageArtifact("decide", defaultOutcome);
+  const packageOutput = stageArtifact("package", outcome);
+  const agentArtifactTypes = (ids, fallback) => (ids ?? [fallback.id]).map((id) => {
+    const selected = artifactById.get(id);
+    if (!selected) throw new Error(`${pack.id} agent references unknown artifact ${id}`);
+    return selected.type;
+  });
+  const goals = pack.goals ?? [pack.goal];
   const skillStages = pack.skills.map((item, index) => {
     const inputByRole = {
       collect: undefined,
-      normalize: inventory,
+      normalize: collectOutput,
       know: undefined,
-      model: inventory,
-      decide: model,
+      model: normalizeOutput,
+      decide: modelOutput,
       package: outcome,
     };
     const input = inputByRole[item.role];
     const accepts = input
       ? [artifactRequirement(input, item.role === "normalize" || item.role === "model" ? "same-run" : "latest")]
       : [];
-    const produces = item.role === "collect" || item.role === "normalize"
-      ? [artifactProduction(inventory)]
+    const produces = item.role === "collect"
+      ? [artifactProduction(collectOutput)]
+      : item.role === "normalize"
+        ? [artifactProduction(normalizeOutput)]
       : item.role === "model"
-        ? [artifactProduction(model)]
-        : item.role === "decide" || item.role === "package"
+        ? [artifactProduction(modelOutput)]
+        : item.role === "decide"
           ? [artifactProduction(outcome)]
+          : item.role === "package"
+            ? [artifactProduction(packageOutput)]
           : [];
     return {
       id: item.id,
@@ -426,38 +634,38 @@ function buildManifest(pack) {
         name: agent.name,
         runtime: "machine",
         mission: agent.mission,
-        ownsOutcomes: [outcome.type],
+        ownsOutcomes: agentArtifactTypes(agent.owns, packageOutput),
         skills: agent.skills,
         providesCapabilities: agent.capabilities,
-        produces: [outcome.type],
+        produces: agentArtifactTypes(agent.produces, packageOutput),
       })),
-      goals: [{
-        id: pack.goal.id,
-        name: pack.goal.name,
-        asks: [pack.goal.question],
+      goals: goals.map((goal) => ({
+        id: goal.id,
+        name: goal.name,
+        asks: [goal.question],
         inputs: ["scope", "deadline"],
         measures: [
           { id: "open", label: "Open", unit: "items", direction: "decrease" },
           { id: "unknown", label: "Unknown", unit: "items", direction: "decrease" },
           { id: "verified", label: "Verified", unit: "items", direction: "increase" },
         ],
-        outcomeTypes: [outcome.type],
+        outcomeTypes: [packageOutput.type],
         defaultWorkflow: `${pack.dir}-workflow`,
-        recommendedAgents: pack.agents.map((agent) => agent.id),
-      }],
+        recommendedAgents: (goal.agents ?? pack.agents).map((agent) => typeof agent === "string" ? agent : agent.id),
+      })),
       workflows: [{
         id: `${pack.dir}-workflow`,
         name: `${pack.name} workflow`,
-        description: pack.goal.question,
+        description: goals.map((goal) => goal.question).join(" "),
         steps,
-        outcomes: [outcome.type],
+        outcomes: [packageOutput.type],
         metadata: { phases: ["collect", "normalize", "know", "model", "decide", "package"], agentIds: pack.agents.map((agent) => agent.id) },
       }],
       artifactTypes: pack.artifacts.map(({ id, name, schema, schemaVersion }) => ({ id, name, schema, schemaVersion })),
       views: [{
         id: `${pack.dir}-dashboard`,
         name: `${pack.name} outcome`,
-        accepts: [outcome.type],
+        accepts: [packageOutput.type],
         renderer: pack.view.renderer,
         options: { title: `${pack.name} outcome`, summaryPath: "summary", rowsPath: pack.view.rowsPath, columns: pack.view.columns },
       }],
@@ -476,7 +684,8 @@ function skillBody(pack, item, accepts, produces) {
     decide: "Separate measured facts from judgement. State why, risk, alternatives, confidence, and what remains unknown.",
     package: "Render only what typed artifacts establish. Include provenance, gaps, decisions needed, and the next verifiable action.",
   }[item.role];
-  return `---\nname: ${item.id}\ndescription: ${item.description} Use when a ${pack.name} workflow needs the ${item.role} stage.\n---\n\n# ${item.name}\n\n## Contract\n\n- Role: **${item.role}**.\n- Accept: ${acceptList}.\n- Produce: ${produceList}.\n- Operate only through tools and integrations granted by TPSE core. A skill cannot expand its own authority.\n\n## Procedure\n\n1. Confirm the organization, programme, scope, task, run, and source revision.\n2. Read only the declared inputs and bounded AgentForum brief relevant to this work.\n3. ${roleRule}\n4. Cite source artifact IDs and hashes for every material conclusion.\n5. Emit the declared artifact contract, including confidence, freshness, provenance, and explicit gaps.\n\n## Integrity rules\n\n- Never turn missing or failed collection into a passing or zero result.\n- Never place credentials, secret values, private URLs, or unredacted sensitive samples in artifacts or AgentForum.\n- Never mutate a customer or public system unless the selected tool declares that effect and core records the required approval.\n- Prefer stable IDs and deltas so later runs can supersede rather than duplicate prior findings.\n`;
+  const packRules = (pack.integrityRules ?? []).map((rule) => `- ${rule}\n`).join("");
+  return `---\nname: ${item.id}\ndescription: ${item.description} Use when ${pack.article ?? "a"} ${pack.name} workflow needs the ${item.role} stage.\n---\n\n# ${item.name}\n\n## Contract\n\n- Role: **${item.role}**.\n- Accept: ${acceptList}.\n- Produce: ${produceList}.\n- Operate only through tools and integrations granted by TPSE core. A skill cannot expand its own authority.\n\n## Procedure\n\n1. Confirm the organization, programme, scope, task, run, and source revision.\n2. Read only the declared inputs and bounded AgentForum brief relevant to this work.\n3. ${roleRule}\n4. Cite source artifact IDs and hashes for every material conclusion.\n5. Emit the declared artifact contract, including confidence, freshness, provenance, and explicit gaps.\n\n## Integrity rules\n\n- Never turn missing or failed collection into a passing or zero result.\n- Never place credentials, secret values, private URLs, or unredacted sensitive samples in artifacts or AgentForum.\n- Never mutate a customer or public system unless the selected tool declares that effect and core records the required approval.\n- Prefer stable IDs and deltas so later runs can supersede rather than duplicate prior findings.\n${packRules}`;
 }
 
 function openAiYaml(item, pack) {

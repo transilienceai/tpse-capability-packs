@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Security Control Knowledge"
+  short_description: "AI Security Control Knowledge for AI Security."
+  default_prompt: "Use AI Security Control Knowledge with explicit provenance, confidence, and gaps."

@@ -55,5 +55,5 @@ test("catalog digests and complete release archives are reproducible", async () 
   const first = await archiveSnapshot();
   await exec(process.execPath, [script], { cwd: repositoryRoot });
   assert.deepEqual(await archiveSnapshot(), first);
-  assert.equal(Object.keys(first).length, 11);
+  assert.equal(Object.keys(first).length, 12);
 });

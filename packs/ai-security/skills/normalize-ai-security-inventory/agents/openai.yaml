@@ -1,0 +1,4 @@
+interface:
+  display_name: "Normalize AI Security Inventory"
+  short_description: "Normalize AI Security Inventory for AI Security."
+  default_prompt: "Use Normalize AI Security Inventory with explicit provenance, confidence, and gaps."

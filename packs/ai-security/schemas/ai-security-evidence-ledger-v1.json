@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://transilience.ai/schemas/ai-security-evidence-ledger-v1.json",
+  "title": "AI security evidence ledger",
+  "type": "object",
+  "required": [
+    "summary",
+    "items",
+    "gaps",
+    "provenance"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "plane",
+          "scope",
+          "collectedAt",
+          "locator",
+          "digest",
+          "payloadClass"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "plane": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "object"
+          },
+          "collectedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:"
+          },
+          "payloadClass": {
+            "enum": [
+              "inventory",
+              "configuration_finding",
+              "runtime_activity",
+              "software_component",
+              "vulnerability",
+              "coverage"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "imports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "format",
+          "digest",
+          "state"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "ocsf",
+              "activity_json",
+              "syft_json",
+              "grype_json",
+              "provider_native"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "partial",
+              "failed",
+              "not_supported",
+              "unknown"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "plane",
+          "scope",
+          "state"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "plane": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "object"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "partial",
+              "failed",
+              "not_supported",
+              "unknown"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prioritize AI Security Risk"
+  short_description: "Prioritize AI Security Risk for AI Security."
+  default_prompt: "Use Prioritize AI Security Risk with explicit provenance, confidence, and gaps."

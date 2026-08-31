@@ -12,8 +12,8 @@ test("all official packs conform to the pinned TPSE manifest contract", async ()
   const validate = ajv.compile(schema);
   const entries = await validateRepository();
 
-  assert.equal(entries.length, 10);
-  assert.equal(entries.reduce((sum, entry) => sum + entry.manifest.contributes.skills.length, 0), 60);
+  assert.equal(entries.length, 11);
+  assert.equal(entries.reduce((sum, entry) => sum + entry.manifest.contributes.skills.length, 0), 66);
   for (const { directory, manifest } of entries) {
     assert.equal(validate(manifest), true, `${directory}: ${ajv.errorsText(validate.errors)}`);
   }

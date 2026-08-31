@@ -1,0 +1,4 @@
+interface:
+  display_name: "Collect AI Security Evidence"
+  short_description: "Collect AI Security Evidence for AI Security."
+  default_prompt: "Use Collect AI Security Evidence with explicit provenance, confidence, and gaps."

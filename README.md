@@ -17,6 +17,7 @@ what authority is required, and how the result can be rendered safely.
 | `business-context` | organization portrait, applications, owners and knowledge gaps |
 | `source-control` | repositories, revisions, branch protection and change assurance |
 | `code-assurance` | SAST, secrets, SCA, SBOM, licenses, dataflow and code risk |
+| `ai-security` | AI inventory, posture, attack paths, runtime and supply-chain assurance |
 | `data-security` | metadata-first discovery, bounded classification and dataflow risk |
 | `cloud-assurance` | inventory, CSPM, topology, attack surface and remediation priority |
 | `identity-assurance` | identities, entitlements, access paths and access review |

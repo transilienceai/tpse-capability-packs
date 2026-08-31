@@ -1,0 +1,4 @@
+interface:
+  display_name: "Package AI Security Outcome"
+  short_description: "Package AI Security Outcome for AI Security."
+  default_prompt: "Use Package AI Security Outcome with explicit provenance, confidence, and gaps."
